@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白糖商业持仓结构分析 1986–2026</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+:root{--bg:#0f1216;--panel:#161b21;--line:#242c35;--fg:#e8ecf1;--mute:#8b96a5;
+--pos:#E69F00;--neg:#56B4E9;--acc:#009E73;--hl:#1c2329;--warn:#D55E00;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.62}
+.wrap{max-width:1260px;margin:0 auto;padding:30px 22px 64px}
+h1{font-size:22px;font-weight:600;margin:0 0 5px;letter-spacing:.2px}
+.sub{color:var(--mute);font-size:12.5px;margin-bottom:20px}
+h2{font-size:15.5px;font-weight:600;margin:34px 0 10px;padding-left:10px;
+border-left:3px solid #3d4a57;line-height:1.3}
+h3{font-size:13.5px;font-weight:600;margin:18px 0 8px;color:#cfd6e0}
+p{margin:9px 0;color:#d3dae3}
+.small{font-size:12.5px;color:var(--mute);line-height:1.65}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:6px 0 20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:13px 15px}
+.kpi .k{color:var(--mute);font-size:11.5px;margin-bottom:5px}
+.kpi .n{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.kpi .s{font-size:11.5px;color:var(--mute);margin-top:5px;font-variant-numeric:tabular-nums}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin:12px 0 4px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+padding:11px 15px;border-bottom:1px solid var(--line)}
+.bar .t{font-size:12.8px;color:#cfd6e0;font-weight:500}
+.btns{display:flex;gap:6px}
+.btn{background:#1e242c;border:1px solid var(--line);color:var(--fg);
+padding:4px 11px;border-radius:5px;font-size:11.5px;cursor:pointer}
+.btn:hover{border-color:#3a4550}
+.btn.on{background:#243039;border-color:#4a5b6b;color:#fff}
+.cap{padding:9px 15px 12px;font-size:12px;color:var(--mute);line-height:1.6;border-top:1px solid var(--line)}
+.chart{width:100%}
+.legend{display:flex;gap:15px;flex-wrap:wrap;padding:10px 15px 2px;font-size:12px;color:#c3cbd5}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:14px;height:3px;border-radius:2px}
+.sw.d{height:0;border-top:2px dashed}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:12.5px}
+th,td{padding:7px 8px;border-bottom:1px solid #1c2229;text-align:left}
+thead th{background:#1a2027;color:#a9b4c2;font-weight:500;font-size:11.5px;
+letter-spacing:.3px;white-space:nowrap;position:sticky;top:0}
+th.num,td.num{text-align:right}
+tbody tr:hover{background:#1a2027}
+.tblwrap{overflow:auto;max-height:460px}
+.val.pos{color:var(--pos)}
+.val.neg{color:var(--neg)}
+.notes{background:#141a20;border:1px solid var(--line);border-left:3px solid var(--warn);
+border-radius:6px;padding:12px 15px;margin:14px 0}
+.notes ul{margin:6px 0 0;padding-left:18px}
+.notes li{margin:5px 0;font-size:12.8px;color:#d3dae3}
+ol.cl{margin:8px 0 0;padding-left:20px}
+ol.cl li{margin:9px 0;color:#d3dae3}
+ol.cl b{color:#fff}
+.tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:3px;
+background:#243039;color:#9fb0c0;margin-right:6px;font-weight:500;vertical-align:1px}
+.foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:#6f7b89;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>白糖商业持仓结构分析 1986–2026</h1>
+<div class="sub">ICE 11 号原糖 · CFTC Legacy · Futures Only · 1,937 个报告周（1986-01-15 ~ 2026-10-20）· 恒等式校验 0 违例</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="k">商业多头（Long Hedge）</div><div class="n">463,734</div>
+    <div class="s">占 OI 38.3% · 全样本 8.8 分位</div></div>
+  <div class="kpi"><div class="k">商业空头（Short Hedge）</div><div class="n">750,298</div>
+    <div class="s">占 OI 62.0% · 全样本 31.1 分位</div></div>
+  <div class="kpi"><div class="k">商业净持仓</div><div class="n">−286,564</div>
+    <div class="s">净空 · 总持仓 1,210,639 手</div></div>
+  <div class="kpi"><div class="k">商业净空 / OI</div><div class="n">−23.67%</div>
+    <div class="s">全样本 37.5 分位 · 近 5 年 30.4 分位</div></div>
+  <div class="kpi"><div class="k">距历史牛市顶部阈值</div><div class="n">11.3 pp</div>
+    <div class="s">阈值 −35% · 约合 13.7 万手</div></div>
+  <div class="kpi"><div class="k">15 周净空翻转幅度</div><div class="n">−29.2 pp</div>
+    <div class="s">+5.6% → −23.7%（史上最快）</div></div>
+</div>
+
+<h2>一、结论先行</h2>
+<ol class="cl">
+<li><b>水平尚未极端，速度已属历史级。</b>商业净空占 OI 为 −23.67%（2026-10-20），处于全样本 37.5 分位、近 5 年 30.4 分位，尚在中位偏下，远未到历史牛市顶部的 −35% ~ −47%。但从 2026-07-07 的 +5.6% 到 10-20 的 −23.7%，15 周内翻转 29.2 个百分点；商业空头同期由 40.9 万手增至 75.0 万手（+83.5%），其中 08-11 单周增 11.5 万手（占 OI 10.3%），为 1986 年以来并列最大单周商业空头增仓（与 2024-09-24 同级）。</li>
+<li><b>结构性异常在多头腿，但要区分“占比低”与“绝对量低”。</b>商业多头占 OI 仅 38.3%，处 1986 年以来 8.8 分位、近 5 年 3.1 分位；但其绝对手数 46.4 万手并不低（历史峰值 64.8 万手，2020-04）。真正的问题在增速：2026-07-07 以来 OI 扩张 21.4%，商业多头 −618 手、几乎零增长，而商业空头增 34.1 万手、非商业净多由 −5.9 万手翻至 +22.9 万手。<b>本轮 OI 与价格的扩张由投机盘与卖方套保共同驱动，买方套保未提供增量</b>——这是结构上最脆弱的一环，而非“商业净空创纪录”本身。</li>
+<li><b>2026 年上半年的“商业净多”是“生产端缺位”，不是“需求端入场”。</b>2026-02-24 商业净多一度达 +24.6%（2005 年以来最高），但拆开看：商业多头仅占 OI 55.2%，商业空头跌至 30.6%（2005 年以来最低）。作为对照，1992-11（+28.8%）与 2001-10（+26.7%）两次商业净多，商业多头占比分别为 68.2% 与 75.4%。<b>构成完全不同，不可等同视为底部信号</b>。</li>
+<li><b>四轮牛市对齐后，本轮节奏与 2010/11 最接近，落后于 2016/17。</b>以周期起点为第 0 周，第 15 周的商业净空/OI：本轮 −23.7%，2010/11 −24.6%，2016/17 −36.1%，2021/22 −28.5%。按 2010/11 的路径（第 26 周 −33.2%、峰值 −35.6%），本轮仍有约 10 个百分点空间，对应再增约 12 万手商业空头。</li>
+<li><b>商业持仓不宜作为方向信号。</b>Δ(商业净空/OI) 与后续 4/13/26 周收益的相关系数分别为 +0.06 / +0.09 / +0.02，接近零；商业净空水平与同期价格的相关系数在 2016–19 与 2024–26 分别为 −0.87 与 −0.86，说明它是<b>价格的镜像变量</b>而非领先变量。9 次历史“套保回归”事件后 26 周中位收益 −8.4%（8 次有前瞻数据，其中 6 跌 2 涨）。结论：用于结构诊断与套保饱和度定位，不用于择时。</li>
+</ol>
+
+<h2>二、价格与商业 / 非商业持仓四窗联动</h2>
+<div class="card">
+  <div class="bar">
+    <div class="t">图 1 · 2011-12 ~ 2026-10 周度（价格单位：美分/磅；持仓单位：手）</div>
+    <div class="btns" id="zbtn">
+      <button class="btn on" data-z="0">全部</button>
+      <button class="btn" data-z="55">近 6 年</button>
+      <button class="btn" data-z="83">近 3 年</button>
+      <button class="btn" data-z="93">2026</button>
+    </div>
+  </div>
+  <div class="legend">
+    <span><i class="sw" style="background:#F0E442"></i>原糖价格</span>
+    <span><i class="sw" style="background:#56B4E9"></i>商业多头</span>
+    <span><i class="sw" style="background:#E69F00"></i>商业空头</span>
+    <span><i class="sw" style="background:#CC79A7"></i>商业净持仓 / OI</span>
+    <span><i class="sw" style="background:#009E73"></i>非商业净多 / OI</span>
+    <span><i class="sw" style="background:#D55E00"></i>非报告净多 / OI</span>
+  </div>
+  <div id="c1" class="chart" style="height:770px"></div>
+  <div class="cap">四窗共享时间轴，滚轮 / 拖拽联动缩放。2026 年 8 月前商业净空几乎消失（2026-02-24 一度为 +24.6%），8 月起垂直下落；同期非商业净多由 −5.9 万手转为 +22.9 万手，两者构成镜面对冲。</div>
+</div>
+
+<h2>三、四十年结构迁移：商业占 OI 比重系统性下移</h2>
+<p>讨论“商业净空是否创纪录”必须区分<b>绝对手数</b>与<b>占 OI 比重</b>。前者受总持仓规模驱动——OI 从 1986 年的 9.3 万手增至 2026-09-08 的 127.7 万手（历史峰值）——跨年代直接比较绝对手数会得出错误结论。以下是年度中位数的占比序列，这是唯一可跨年代比较的口径。</p>
+<div class="card">
+  <div class="bar"><div class="t">图 2 · 年度中位数：商业多头 / 商业空头 / 非商业净多 占 OI 比重（%）</div></div>
+  <div class="legend">
+    <span><i class="sw" style="background:#56B4E9"></i>商业多头 / OI</span>
+    <span><i class="sw" style="background:#E69F00"></i>商业空头 / OI</span>
+    <span><i class="sw" style="background:#009E73"></i>非商业净多 / OI</span>
+  </div>
+  <div id="c2" class="chart" style="height:390px"></div>
+  <div class="cap">分年代年度中枢：商业空头 / OI 为 74.1%（1986–95）→ 71.6%（1996–2005）→ 71.5%（2006–15）→ 66.0%（2016–25）→ 41.0%（2026）；商业多头 / OI 为 45.2% → 54.2% → 53.9% → 51.2% → 50.8%；商业净持仓 / OI 为 −28.5% → −18.2% → −16.1% → −11.6% → +8.4%。<b>下移只发生在空头腿</b>：多头腿稳定在 45–54% 区间，空头腿由 74% 降至 66%，净空中枢因此抬升约 17 个百分点。商业双边合计（多头 + 空头）占 OI 的比重 1996–2015 年约 125%，近十年约 117%，仅小幅下降——因此“商业净空创纪录”在绝对手数上成立，在占 OI 比重上并不成立。</div>
+</div>
+<p class="small">口径提示：商业空头 2026 年中枢被 1–7 月的极端低值拖低；若只用 8 月以后，中枢回升至约 57.7%。因此图 2 的 2026 点不代表当前状态，当前状态以 KPI 与图 3 为准。</p>
+
+<h2>四、2026 年：两次翻转与一条历史最快的套保回归曲线</h2>
+<div class="card">
+  <div class="bar"><div class="t">图 3 · 2025-06 ~ 2026-10 周度：商业多空绝对手数（左轴）与价格（右轴）</div></div>
+  <div class="legend">
+    <span><i class="sw" style="background:#E69F00"></i>商业空头（柱）</span>
+    <span><i class="sw" style="background:#56B4E9"></i>商业多头（线）</span>
+    <span><i class="sw" style="background:#F0E442"></i>原糖价格（右轴）</span>
+  </div>
+  <div id="c3" class="chart" style="height:400px"></div>
+  <div class="cap">三段结构清晰可辨：① 2025-06 ~ 2026-07 商业空头持续减仓至 30 万手区间，商业多头维持 46–62 万手，净持仓转多；② 2026-03-24 单周净持仓降 12.4 万手（占 OI 13.2%），为 1986 年以来最快单周转空；③ 2026-08 起价格自 15.0 美分抬升至 20.5 美分，商业空头 11 周增 31.6 万手（433,827 → 750,298），商业多头原地不动（493,346 → 463,734，净减 9,612 手）。</div>
+</div>
+
+<h3>表 1 · 2026-08 以来周度明细</h3>
+<div class="card"><div class="tblwrap"><table id="t1">
+<thead><tr>
+  <th>报告日</th><th class="num">总持仓</th><th class="num">商业多头</th><th class="num">周变化</th>
+  <th class="num">商业空头</th><th class="num">周变化</th><th class="num">商业净持仓</th>
+  <th class="num">净空/OI</th><th class="num">价格</th>
+</tr></thead><tbody></tbody></table></div>
+<div class="cap">单位：手；净空/OI 为商业净持仓占总持仓百分比；价格为报告日（周二）或之前最近交易日收盘，美分/磅。周变化为相对上一报告周。</div>
+</div>
+
+<h2>五、四轮牛市对齐：套保饱和度差异</h2>
+<p>把每轮上涨的起点设为第 0 周，可直接比较套保回归的节奏与幅度。选择标准为价格启动前最后一个报告周：2010-05-04（13 → 36 美分）、2016-02-02（13 → 23）、2021-01-05（16 → 20）、2026-07-07（15 → 21）。</p>
+<div class="card">
+  <div class="bar"><div class="t">图 4 · 周期内轨迹：商业净持仓 / OI（实线）与商业空头 / OI（虚线），同一纵轴可比</div></div>
+  <div class="legend">
+    <span><i class="sw" style="background:#CC79A7"></i>商业净持仓 / OI</span>
+    <span><i class="sw" style="background:#E69F00"></i>商业空头 / OI（虚线）</span>
+  </div>
+  <div id="c4" class="chart" style="height:680px"></div>
+  <div class="cap">横轴为周期内周序号，价格见各分图标题。净空变动可精确拆为两条腿：Δ(净空/OI) = Δ(多头/OI) − Δ(空头/OI)。前 20 周：2010/11 空头腿 +9.3pp、多头腿 −1.4pp（空头贡献 87%）；2016/17 空头腿 +15.1pp、多头腿 −12.3pp（空头 55%、多头 45%）；2026/27 前 15 周空头腿 +21.0pp、多头腿 −8.2pp（空头 72%、多头 28%）。<b>差别在多头腿的性质</b>：本轮 OI 同期扩张 21.4%，多头腿的 −8.2pp 全部来自分母摊薄，多头绝对手数几乎未动（464,352 → 463,734，−618 手）；2016/17 的 OI 仅 +2.5%，其多头腿 −12.3pp 对应真实减仓 9.8 万手。即本轮是“空头单边入场 + OI 快速膨胀”，2016/17 是“多空双杀”。2010/11 价格为月线收盘，其余为日线。</div>
+</div>
+
+<h3>表 2 · 固定周数的商业净空 / OI 与商业空头 / OI（%）</h3>
+<div class="card"><div class="tblwrap"><table id="t2"></table></div>
+<div class="cap">加粗为本轮。第 15 周：本轮净空 −23.7% 与 2010/11 的 −24.6% 几乎重合，但商业空头占比 62.0% 比 2010/11 的 74.3% 低 12.3 个百分点。</div>
+</div>
+
+<h2>六、择时价值检验：为什么它不该被当成信号用</h2>
+<p>把商业空头 / OI 按区间分组，统计各组的后续 13 / 26 / 52 周价格中位数，表面上会出现“套保极重（78–85%）→ 后市中位 +10.3%、命中率 75.9%”这样诱人的结果。但这是<b>年代聚集造成的伪信号</b>：该桶 54 个观测全部来自 2016、2020、2021 三年，实质只有 3 个独立事件；而 55–65% 桶的 181 个观测横跨 14 个年份，中位 −7.5%、命中率 30.5%。两者之差主要是“哪一年”的差异，不是持仓结构的差异。</p>
+<div class="card">
+  <div class="bar"><div class="t">图 5 · 按商业空头 / OI 分组的后续价格中位数（%）与 26 周上涨命中率</div></div>
+  <div id="c5" class="chart" style="height:390px"></div>
+  <div class="cap">柱为后续 13 / 26 / 52 周价格中位收益（左轴，%），折线为 26 周收益为正的比例（右轴，%）。各桶名义样本 54–181 周，但因前瞻窗口重叠且集中在少数年份，独立观测数为个位数。当前值 62.0% 落在 55–65% 桶。此图仅用于说明“表面规律不稳”，不构成方向判断依据。</div>
+</div>
+
+<h3>表 3 · 历史“套保回归”事件（商业空头/OI 于 12 周内自 52% 以下升破 60%）</h3>
+<div class="card"><div class="tblwrap"><table id="t3">
+<thead><tr><th>触发周</th><th class="num">商业空头/OI</th><th class="num">净空/OI</th><th class="num">触发时价格</th>
+<th class="num">+13 周</th><th class="num">+26 周</th><th class="num">+52 周</th></tr></thead><tbody></tbody></table></div>
+<div class="cap">9 次事件中 8 次有前瞻数据：26 周中位 −8.4%，其中 6 次下跌、2 次上涨（2015-09-15 与 2024-06-25）。唯一大幅上涨的 2015-09 发生在价格 11.4 美分的历史低位区。当前这次（2026-09-15 触发）尚无前瞻数据。</div>
+</div>
+
+<h3>表 4 · 相关性与领先性检验</h3>
+<div class="card"><div class="tblwrap"><table id="t4">
+<thead><tr><th>检验</th><th class="num">相关系数</th><th class="num">样本</th><th>判读</th></tr></thead><tbody></tbody></table></div>
+<div class="cap">上四项为 Δ(商业净持仓/OI) 与后续 N 周收益的相关；下四项为商业净持仓/OI 水平值与同期价格的相关。结论：变动量对后市几乎无预测力（|r| &lt; 0.1）；水平值与价格高度负相关，说明净空是价格的函数而非原因。</div>
+</div>
+
+<h2>七、监测阈值与局限</h2>
+<div class="notes">
+<div style="font-size:12.8px;color:#cfd6e0;font-weight:600">四个可跟踪的结构指标</div>
+<ul>
+<li><b>商业空头 / OI</b>（当前 62.0%）：上破 72% 进入历史牛市后期区间；上破 78% 与 2010-12、2016-10、2021-02 同级，这三次分别在价格见顶前 1–3 个月内出现。</li>
+<li><b>商业净空 / OI</b>（当前 −23.7%）：下破 −35% 即与前两轮牛市顶部同级，对应再增约 13.7 万手空头。</li>
+<li><b>商业多头 / OI</b>（当前 38.3%）：回升至 44–50%（近十年中枢）意味着买方套保增速重新跟上涨幅。判断时须同时看绝对手数——若仅是 OI 收缩导致的占比回升，则不构成买入信号。</li>
+<li><b>非报告净多 / OI</b>（当前 4.77%，近 5 年 80.4 分位）：小散户拥挤度处于高位，配合商业多头历史低位，意味着一旦投机退潮，实货买盘承接力度有限。</li>
+</ul>
+</div>
+<div class="notes">
+<div style="font-size:12.8px;color:#cfd6e0;font-weight:600">局限性（影响结论强度）</div>
+<ul>
+<li><b>口径</b>：Legacy Futures Only，不含期权、EFP 与场外；商业类目合并生产商、贸易商、加工商与用户，无法拆分是谁在做空。要区分生产商与贸易商需 CFTC 的 Supplemental（CIT）报告，它把商业类目拆为 Producer/Merchant/Processor/User 与 Swap Dealers 两桶。</li>
+<li><b>归一化</b>：以 OI 为分母对 OI 结构变化敏感。OI 由 2006 年的约 48 万手增至当前 121 万手（峰值 127.7 万手，2026-09-08），指数化与点价盘改变了商业占比中枢；跨年代比较“分位”比比较“绝对值”更可靠，但分位本身也受中枢漂移影响。</li>
+<li><b>统计</b>：分桶前瞻收益存在严重窗口重叠（周频、26 周窗口）与年代聚集，名义 n 远大于有效 n。表 3 的 9 次事件是本文最强的因果证据，但样本仍偏小，置信度评为<b>中低</b>。</li>
+<li><b>价格</b>：2011-12 之前无日线，2010/11 周期价格取月线收盘（World Bank / TV 口径），仅用于图 4 各分图标题中的起止值；2026-09-25 之后为 TV 拼接，与报告 100 口径一致（报告日周二收盘）。</li>
+<li><b>因果方向</b>：商业空头增加既可能是“看空”，也可能是“锁价”——在价格上涨时后者占主导。本文倾向后者，因为它解释了 c_s/OI 随价格同步上行的事实（2024–26 相关系数 −0.86），但无法用现有数据排他性地证实。</li>
+</ul>
+</div>
+
+<div class="foot">
+数据源：CFTC Commitments of Traders（Legacy · Futures Only，合约代码 080732 / ICE Sugar No.11），经 deacot 1986–2026 全量重解析，共 1,937 个报告周；恒等式（商业净 + 非商业净 + 非报告净 = 0）逐周校验，0 违例。价格：ICE SB1! 日线（2011-12 起）+ 月线（1989-11 起，仅用于 2010/11 周期）。<br>
+生成脚本：scripts/build_sugar_commercial_cot_20261029.py、sugar_commercial_stats_20261029.py、r119_prep_data_20261029.py、r119_extras_20261029.py ｜ 数据资产：data/fundamentals/sugar/sugar_commercial_cot_1986_2026.csv ｜ 报告编号 119 ｜ 2026-10-29
+</div>
+
+</div>
+
+<script>
+var D_MAIN = __D_MAIN__;
+var D_YEAR = __D_YEAR__;
+var D_W26 = __D_W26__;
+var D_CYCLE = __D_CYCLE__;
+var D_BUCKET = __D_BUCKET__;
+var D_EX = __D_EX__;
+
+var C = {px:'#F0E442', cl:'#56B4E9', cs:'#E69F00', cnet:'#CC79A7',
+         nc:'#009E73', nr:'#D55E00', ax:'#2b333d', sp:'#1c2229', lb:'#8b96a5'};
+var FONT = '-apple-system,"Segoe UI","Microsoft YaHei",sans-serif';
+
+function nf(v){ return (v===null||v===undefined) ? '—' : v.toLocaleString('en-US'); }
+function sf(v,d){
+  if(v===null||v===undefined) return '—';
+  var a = Math.abs(v).toFixed(d===undefined?1:d).split('.');
+  a[0] = a[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  var s = a.join('.');
+  if (parseFloat(v.toFixed(d===undefined?1:d)) === 0) return s;
+  return v>0 ? '+'+s : '-'+s;
+}
+function axisCommon(show, data){
+  return {type:'category', data:data, boundaryGap:false,
+    axisLine:{lineStyle:{color:C.ax}}, axisTick:{show:false},
+    axisLabel:{show:!!show, color:C.lb, fontSize:10.5, hideOverlap:true},
+    splitLine:{show:false}};
+}
+function yCommon(unit, showSplit){
+  return {type:'value', scale:true,
+    axisLine:{show:false}, axisTick:{show:false},
+    axisLabel:{color:C.lb, fontSize:10.5, formatter:function(v){
+      if(unit==='k') return (v/1000).toFixed(0)+'k';
+      return v;}},
+    splitLine:{show:showSplit!==false, lineStyle:{color:C.sp}}};
+}
+
+/* ================= 图 1 四窗联动 ================= */
+var chart1 = echarts.init(document.getElementById('c1'));
+function opt1(){
+  var g = [{left:64,right:64,top:34,height:'19%'},
+           {left:64,right:64,top:'32%',height:'15%'},
+           {left:64,right:64,top:'52%',height:'15%'},
+           {left:64,right:64,top:'72%',height:'15%'}];
+  var xs = g.map(function(_, i){
+    var a = axisCommon(i===3, D_MAIN.date); a.gridIndex = i; return a;
+  });
+  var ys = [yCommon('f'), yCommon('k'), yCommon('p'), yCommon('p')];
+  ys.forEach(function(a, i){ a.gridIndex = i; });
+  function s(name, arr, color, ai, w, area){
+    return {name:name, type:'line', data:arr, xAxisIndex:ai, yAxisIndex:ai,
+      symbol:'none', smooth:false, connectNulls:true,
+      lineStyle:{width:w||1.4, color:color},
+      itemStyle:{color:color},
+      areaStyle: area?{color:new echarts.graphic.LinearGradient(0,0,0,1,[
+        {offset:0,color:color+'33'},{offset:1,color:color+'05'}])}:null};
+  }
+  return {
+    backgroundColor:'transparent',
+    textStyle:{fontFamily:FONT},
+    animation:false,
+    tooltip:{trigger:'axis', axisPointer:{type:'cross', lineStyle:{color:'#4a5b6b'}},
+      backgroundColor:'rgba(22,27,33,.96)', borderColor:'#2b333d', textStyle:{color:'#e8ecf1',fontSize:12},
+      formatter:function(ps){
+        var i = ps[0].dataIndex;
+        var s = '<b>'+D_MAIN.date[i]+'</b><br/>';
+        s += '<span style="color:'+C.px+'">■</span> 价格 '+(D_MAIN.px[i]==null?'—':D_MAIN.px[i].toFixed(2))+' 美分/磅<br/>';
+        s += '<span style="color:'+C.cl+'">■</span> 商业多头 '+nf(D_MAIN.cl[i])+'（'+D_MAIN.cl_pct[i].toFixed(1)+'% OI）<br/>';
+        s += '<span style="color:'+C.cs+'">■</span> 商业空头 '+nf(D_MAIN.cs[i])+'（'+D_MAIN.cs_pct[i].toFixed(1)+'% OI）<br/>';
+        s += '<span style="color:'+C.cnet+'">■</span> 商业净持仓/OI '+sf(D_MAIN.cnet_pct[i],2)+'%<br/>';
+        s += '<span style="color:'+C.nc+'">■</span> 非商业净多/OI '+sf(D_MAIN.ncnet_pct[i],2)+'%<br/>';
+        s += '<span style="color:'+C.nr+'">■</span> 非报告净多/OI '+sf(D_MAIN.nrnet_pct[i],2)+'%<br/>';
+        s += '<span style="color:#8b96a5">总持仓 '+nf(D_MAIN.oi[i])+' 手</span>';
+        return s;
+      }},
+    axisPointer:{link:[{xAxisIndex:'all'}]},
+    title:[
+      {text:'① 原糖价格（美分/磅）', left:64, top:8, textStyle:{color:'#a9b4c2',fontSize:11,fontWeight:400}},
+      {text:'② 商业多头 / 商业空头（手）', left:64, top:'30.5%', textStyle:{color:'#a9b4c2',fontSize:11,fontWeight:400}},
+      {text:'③ 商业净持仓 / OI（%）', left:64, top:'50.5%', textStyle:{color:'#a9b4c2',fontSize:11,fontWeight:400}},
+      {text:'④ 非商业净多 / OI 与 非报告净多 / OI（%）', left:64, top:'70.5%', textStyle:{color:'#a9b4c2',fontSize:11,fontWeight:400}}
+    ],
+    grid:g, xAxis:xs, yAxis:ys,
+    dataZoom:[{type:'inside', xAxisIndex:[0,1,2,3], start:0, end:100},
+              {type:'slider', xAxisIndex:[0,1,2,3], bottom:6, height:16,
+               borderColor:'#242c35', fillerColor:'rgba(86,180,233,.14)',
+               handleStyle:{color:'#3d4a57'}, textStyle:{color:C.lb,fontSize:10}}],
+    series:[
+      s('价格', D_MAIN.px, C.px, 0, 1.6),
+      s('商业多头', D_MAIN.cl, C.cl, 1, 1.4),
+      s('商业空头', D_MAIN.cs, C.cs, 1, 1.4),
+      s('商业净持仓/OI', D_MAIN.cnet_pct, C.cnet, 2, 1.5, true),
+      s('非商业净多/OI', D_MAIN.ncnet_pct, C.nc, 3, 1.2),
+      s('非报告净多/OI', D_MAIN.nrnet_pct, C.nr, 3, 1.2)
+    ]
+  };
+}
+chart1.setOption(opt1());
+document.querySelectorAll('#zbtn .btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('#zbtn .btn').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');
+    var z = +b.getAttribute('data-z');
+    chart1.dispatchAction({type:'dataZoom', start:z, end:100});
+  });
+});
+
+/* ================= 图 2 年度中位数 ================= */
+var chart2 = echarts.init(document.getElementById('c2'));
+(function(){
+  var yrs = D_YEAR.map(function(r){ return r.y; });
+  function ser(name, key, color, w){
+    return {name:name, type:'line', data:D_YEAR.map(function(r){return r[key];}),
+      symbol:'circle', symbolSize:3.2, showSymbol:D_YEAR.length<50,
+      lineStyle:{width:w||1.8, color:color}, itemStyle:{color:color},
+      emphasis:{focus:'series'}};
+  }
+  chart2.setOption({
+    backgroundColor:'transparent', textStyle:{fontFamily:FONT}, animation:false,
+    tooltip:{trigger:'axis', backgroundColor:'rgba(22,27,33,.96)', borderColor:'#2b333d',
+      textStyle:{color:'#e8ecf1',fontSize:12},
+      formatter:function(ps){
+        var i = ps[0].dataIndex, r = D_YEAR[i];
+        var s = '<b>'+r.y+'</b>（'+r.n+' 周）<br/>';
+        s += '商业多头/OI <span style="color:'+C.cl+'">'+r.clp.toFixed(1)+'%</span><br/>';
+        s += '商业空头/OI <span style="color:'+C.cs+'">'+r.csp.toFixed(1)+'%</span><br/>';
+        s += '商业净持仓/OI <span style="color:'+C.cnet+'">'+sf(r.cp,1)+'%</span><br/>';
+        s += '非商业净多/OI <span style="color:'+C.nc+'">'+sf(r.ncp,1)+'%</span><br/>';
+        s += '<span style="color:#8b96a5">OI 中位数 '+nf(r.oi)+' 手</span>';
+        return s;
+      }},
+    legend:{show:false},
+    grid:{left:56,right:26,top:18,bottom:44},
+    xAxis:{type:'category', data:yrs, boundaryGap:false,
+      axisLine:{lineStyle:{color:C.ax}}, axisTick:{show:false},
+      axisLabel:{color:C.lb, fontSize:10.5, interval:4}},
+    yAxis:{type:'value', axisLine:{show:false}, axisTick:{show:false},
+      axisLabel:{color:C.lb, fontSize:10.5, formatter:'{value}%'},
+      splitLine:{lineStyle:{color:C.sp}}},
+    series:[
+      ser('商业多头/OI','clp',C.cl,1.9),
+      ser('商业空头/OI','csp',C.cs,1.9),
+      {name:'非商业净多/OI', type:'line', data:D_YEAR.map(function(r){return r.ncp;}),
+       symbol:'none', lineStyle:{width:1.4, color:C.nc, type:'dashed'}, itemStyle:{color:C.nc}}
+    ]
+  });
+})();
+
+/* ================= 图 3 2025-2026 明细 ================= */
+var chart3 = echarts.init(document.getElementById('c3'));
+(function(){
+  var d = D_W26;
+  chart3.setOption({
+    backgroundColor:'transparent', textStyle:{fontFamily:FONT}, animation:false,
+    tooltip:{trigger:'axis', axisPointer:{type:'shadow', lineStyle:{color:'#4a5b6b'}},
+      backgroundColor:'rgba(22,27,33,.96)', borderColor:'#2b333d', textStyle:{color:'#e8ecf1',fontSize:12},
+      formatter:function(ps){
+        var i = ps[0].dataIndex, r = d[i];
+        var s = '<b>'+r.d+'</b><br/>';
+        s += '<span style="color:'+C.cs+'">■</span> 商业空头 '+nf(r.cs)+'（'+sf(r.dcs,0)+'）· '+r.csp.toFixed(1)+'% OI<br/>';
+        s += '<span style="color:'+C.cl+'">■</span> 商业多头 '+nf(r.cl)+'（'+sf(r.dcl,0)+'）· '+r.clp.toFixed(1)+'% OI<br/>';
+        s += '商业净持仓 '+nf(r.cnet)+'（'+sf(r.cp,2)+'% OI）<br/>';
+        s += '总持仓 '+nf(r.oi)+' 手<br/>';
+        s += '<span style="color:'+C.px+'">■</span> 价格 '+(r.px==null?'—':r.px.toFixed(2));
+        return s;
+      }},
+    legend:{show:false},
+    grid:{left:68,right:64,top:40,bottom:40},
+    xAxis:{type:'category', data:d.map(function(r){return r.d;}), boundaryGap:true,
+      axisLine:{lineStyle:{color:C.ax}}, axisTick:{show:false},
+      axisLabel:{color:C.lb, fontSize:10.5, interval:5, rotate:0}},
+    yAxis:[
+      {type:'value', name:'手', nameTextStyle:{color:C.lb,fontSize:10.5},
+       axisLine:{show:false}, axisTick:{show:false},
+       axisLabel:{color:C.lb,fontSize:10.5,formatter:function(v){return (v/1000).toFixed(0)+'k';}},
+       splitLine:{lineStyle:{color:C.sp}}},
+      {type:'value', name:'美分/磅', nameTextStyle:{color:C.lb,fontSize:10.5},
+       axisLine:{show:false}, axisTick:{show:false}, scale:true,
+       axisLabel:{color:'#c9cf8a',fontSize:10.5,formatter:'{value}'},
+       splitLine:{show:false}}
+    ],
+    series:[
+      {name:'商业空头', type:'bar', data:d.map(function(r){return r.cs;}),
+       itemStyle:{color:C.cs, opacity:.78}, barWidth:'62%'},
+      {name:'商业多头', type:'line', data:d.map(function(r){return r.cl;}),
+       symbol:'none', lineStyle:{width:2, color:C.cl}, itemStyle:{color:C.cl}},
+      {name:'价格', type:'line', yAxisIndex:1, data:d.map(function(r){return r.px;}),
+       symbol:'none', connectNulls:true, lineStyle:{width:1.6, color:C.px}, itemStyle:{color:C.px}}
+    ]
+  });
+})();
+
+/* ================= 图 4 周期对齐 ================= */
+var chart4 = echarts.init(document.getElementById('c4'));
+(function(){
+  var order = ['2010/11','2016/17','2021/22','2026/27'].filter(function(k){return D_CYCLE[k];});
+  var xs = [], ys = [], ser = [], titles = [];
+  var pos = [[62,58,'41%',218], ['56%',58,'40%',218], [62,400,'41%',218], ['56%',400,'40%',218]];
+  order.forEach(function(k, gi){
+    var p = pos[gi], path = D_CYCLE[k].path, first = D_CYCLE[k].w0;
+    var last = path[path.length-1];
+    xs.push({type:'category', gridIndex:gi, data: path.map(function(r){return r.w;}),
+      axisLine:{lineStyle:{color:C.ax}}, axisTick:{show:false},
+      axisLabel:{color:C.lb,fontSize:10, interval:8, formatter:'{value}w'},
+      splitLine:{show:false}});
+    ys.push({type:'value', gridIndex:gi, scale:true,
+      axisLine:{show:false}, axisTick:{show:false},
+      axisLabel:{color:C.lb,fontSize:10,formatter:'{value}%'},
+      splitLine:{lineStyle:{color:C.sp}}});
+    ser.push({name:k+' 商业净持仓/OI', type:'line', xAxisIndex:gi, yAxisIndex:gi,
+      data: path.map(function(r){return r.cp;}), symbol:'none',
+      lineStyle:{width:2.1, color:C.cnet}, itemStyle:{color:C.cnet}});
+    ser.push({name:k+' 商业空头/OI', type:'line', xAxisIndex:gi, yAxisIndex:gi,
+      data: path.map(function(r){return r.csp;}), symbol:'none',
+      lineStyle:{width:1.3, color:C.cs, type:'dashed'}, itemStyle:{color:C.cs}});
+    var p0 = first.px, p1 = last.px;
+    titles.push({text:k+'　'+path.length+' 周', left:p[0], top:p[1]-40,
+      textStyle:{color:'#e8ecf1', fontSize:12, fontWeight:600}});
+    titles.push({text:'净空 '+sf(first.cp,1)+'% → '+sf(last.cp,1)+'%　　价格 '
+        + (p0==null?'—':p0.toFixed(2)) + ' → ' + (p1==null?'—':p1.toFixed(2)),
+      left:p[0], top:p[1]-23, textStyle:{color:'#8b96a5', fontSize:10.5, fontWeight:400}});
+  });
+  chart4.setOption({
+    backgroundColor:'transparent', textStyle:{fontFamily:FONT}, animation:false,
+    title:titles,
+    tooltip:{trigger:'axis', backgroundColor:'rgba(22,27,33,.96)', borderColor:'#2b333d',
+      textStyle:{color:'#e8ecf1',fontSize:11.5},
+      formatter:function(ps){
+        var gi = ps[0].axisIndex, k = order[gi], path = D_CYCLE[k].path;
+        var w = +ps[0].axisValue, r = path[w];
+        if(!r) return '';
+        return '<b>'+k+' 第 '+w+' 周（'+r.d+'）</b><br/>'
+          +'商业净持仓/OI <span style="color:'+C.cnet+'">'+sf(r.cp,1)+'%</span><br/>'
+          +'商业空头/OI <span style="color:'+C.cs+'">'+r.csp.toFixed(1)+'%</span><br/>'
+          +'商业空头 <span style="color:#fff">'+nf(r.cs)+'</span> 手<br/>'
+          +'价格 <span style="color:'+C.px+'">'+(r.px==null?'—':r.px.toFixed(2))+'</span>';
+      }},
+    grid: pos.map(function(p){ return {left:p[0], top:p[1], width:p[2], height:p[3]}; }),
+    xAxis:xs, yAxis:ys, series:ser
+  });
+})();
+
+/* ================= 图 5 分桶 ================= */
+var chart5 = echarts.init(document.getElementById('c5'));
+(function(){
+  var b = D_BUCKET.csp;
+  var lab = b.map(function(r){ return r.lo+'–'+r.hi+'%'; });
+  var lab2 = b.map(function(r){ return 'n='+r.n; });
+  chart5.setOption({
+    backgroundColor:'transparent', textStyle:{fontFamily:FONT}, animation:false,
+    tooltip:{trigger:'axis', axisPointer:{type:'shadow'}, backgroundColor:'rgba(22,27,33,.96)',
+      borderColor:'#2b333d', textStyle:{color:'#e8ecf1',fontSize:11.5},
+      formatter:function(ps){
+        var i = ps[0].dataIndex, r = b[i];
+        return '<b>商业空头/OI '+lab[i]+'</b>　n='+r.n+'<br/>'
+          +'13 周中位 <span style="color:'+C.cl+'">'+sf(r.h13,1)+'%</span><br/>'
+          +'26 周中位 <span style="color:'+C.cs+'">'+sf(r.h26,1)+'%</span><br/>'
+          +'52 周中位 <span style="color:'+C.cnet+'">'+sf(r.h52,1)+'%</span><br/>'
+          +'26 周命中率 '+r.pos26+'%<br/>'
+          +'<span style="color:#8b96a5">年份：'+r.years.join('、')+'</span>';
+      }},
+    legend:{show:true, top:0, textStyle:{color:'#c3cbd5', fontSize:11},
+      itemWidth:10, itemHeight:8,
+      data:['+13 周','+26 周','+52 周','26 周命中率']},
+    grid:{left:56,right:56,top:36,bottom:46},
+    xAxis:{type:'category', data:lab, boundaryGap:true,
+      axisLine:{lineStyle:{color:C.ax}}, axisTick:{show:false},
+      axisLabel:{color:C.lb, fontSize:10.5,
+        formatter:function(v,i){ return v+'\n'+lab2[i]+(i===2?' · 当前':''); }}},
+    yAxis:[
+      {type:'value', axisLine:{show:false}, axisTick:{show:false},
+       axisLabel:{color:C.lb,fontSize:10.5,formatter:'{value}%'},
+       splitLine:{lineStyle:{color:C.sp}},
+       name:'后续收益中位数', nameTextStyle:{color:C.lb,fontSize:10.5}},
+      {type:'value', min:0, max:100, axisLine:{show:false}, axisTick:{show:false},
+       axisLabel:{color:'#9fb0c0',fontSize:10.5,formatter:'{value}%'},
+       splitLine:{show:false}, name:'命中率', nameTextStyle:{color:'#9fb0c0',fontSize:10.5}}
+    ],
+    series:[
+      {name:'+13 周', type:'bar', data:b.map(function(r){return r.h13;}),
+       itemStyle:{color:C.cl, opacity:.85}, barGap:'12%', barWidth:'20%'},
+      {name:'+26 周', type:'bar', data:b.map(function(r){return r.h26;}),
+       itemStyle:{color:C.cs, opacity:.85}, barWidth:'20%'},
+      {name:'+52 周', type:'bar', data:b.map(function(r){return r.h52;}),
+       itemStyle:{color:C.cnet, opacity:.85}, barWidth:'20%'},
+      {name:'26 周命中率', type:'line', yAxisIndex:1, data:b.map(function(r){return r.pos26;}),
+       symbol:'circle', symbolSize:6,
+       lineStyle:{width:1.6, color:'#009E73'}, itemStyle:{color:'#009E73'},
+       label:{show:true, position:'top', color:'#009E73', fontSize:10,
+         formatter:function(p){return p.value+'%';}}}
+    ]
+  });
+})();
+
+window.addEventListener('resize', function(){
+  chart1.resize(); chart2.resize(); chart3.resize(); chart4.resize(); chart5.resize();
+});
+
+/* ================= 表 1 ================= */
+(function(){
+  var tb = document.querySelector('#t1 tbody');
+  var d = D_W26.filter(function(r){ return r.d >= '2026-08-04'; });
+  var h = '';
+  d.forEach(function(r){
+    function cls(v){ return v>0?'pos':(v<0?'neg':''); }
+    function cell(v, signed){
+      if(v===null||v===undefined) return '<td class="num">—</td>';
+      var t = signed ? sf(v,0) : nf(v);
+      return '<td class="num"><span class="val '+cls(v)+'">'+t+'</span></td>';
+    }
+    h += '<tr><td>'+r.d+'</td><td class="num">'+nf(r.oi)+'</td>'
+       + '<td class="num">'+nf(r.cl)+'</td>'+cell(r.dcl,true)
+       + '<td class="num">'+nf(r.cs)+'</td>'+cell(r.dcs,true)
+       + '<td class="num"><span class="val '+cls(r.cnet)+'">'+sf(r.cnet,0)+'</span></td>'
+       + '<td class="num"><span class="val '+cls(r.cp)+'">'+sf(r.cp,2)+'%</span></td>'
+       + '<td class="num">'+(r.px==null?'—':r.px.toFixed(2))+'</td></tr>';
+  });
+  tb.innerHTML = h;
+})();
+
+/* ================= 表 2 ================= */
+(function(){
+  var t = document.getElementById('t2');
+  var keys = ['2010/11','2016/17','2021/22','2026/27'];
+  var offs = D_EX.offsets;
+  var h = '<thead><tr><th rowspan="2">周期内周数</th>';
+  h += '<th colspan="4" style="text-align:center;border-left:1px solid #2b333d">商业净空 / OI（%）</th>';
+  h += '<th colspan="4" style="text-align:center;border-left:1px solid #2b333d">商业空头 / OI（%）</th></tr>';
+  h += '<tr>' + keys.map(function(k){return '<th class="num" style="border-left:1px solid #2b333d">'+k+'</th>';}).join('')
+     + keys.map(function(k){return '<th class="num" style="border-left:1px solid #2b333d">'+k+'</th>';}).join('') + '</tr></thead><tbody>';
+  offs.forEach(function(o, oi){
+    h += '<tr><td>第 '+o+' 周</td>';
+    keys.forEach(function(k){
+      var v = D_EX.fx.cp[k][oi];
+      var isCur = (k==='2026/27');
+      h += '<td class="num" style="border-left:1px solid #1c2229'+(isCur?';color:#fff;font-weight:600':'')+'">'
+         + (v==null?'—':sf(v,1)) + '</td>';
+    });
+    keys.forEach(function(k){
+      var v = D_EX.fx.csp[k][oi];
+      var isCur = (k==='2026/27');
+      h += '<td class="num" style="border-left:1px solid #1c2229'+(isCur?';color:#fff;font-weight:600':'')+'">'
+         + (v==null?'—':v.toFixed(1)) + '</td>';
+    });
+    h += '</tr>';
+  });
+  t.innerHTML = h + '</tbody>';
+})();
+
+/* ================= 表 3 ================= */
+(function(){
+  var tb = document.querySelector('#t3 tbody');
+  var h = '';
+  D_EX.flip.forEach(function(r){
+    function pc(v){ return v==null?'<td class="num">—</td>'
+      :'<td class="num"><span class="val '+(v>0?'pos':'neg')+'">'+sf(v,1)+'%</span></td>'; }
+    h += '<tr><td>'+r.d+'</td><td class="num">'+r.csp.toFixed(1)+'%</td>'
+       + '<td class="num"><span class="val '+(r.cp>0?'pos':'neg')+'">'+sf(r.cp,1)+'%</span></td>'
+       + '<td class="num">'+(r.px==null?'—':r.px.toFixed(2))+'</td>'
+       + pc(r.h13) + pc(r.h26) + pc(r.h52) + '</tr>';
+  });
+  tb.innerHTML = h;
+})();
+
+/* ================= 表 4 ================= */
+(function(){
+  var tb = document.querySelector('#t4 tbody');
+  var rows = [
+    ['Δ(净持仓/OI) → 后续 1 周收益', D_EX.dcorr['1'], '几乎无关'],
+    ['Δ(净持仓/OI) → 后续 4 周收益', D_EX.dcorr['4'], '几乎无关'],
+    ['Δ(净持仓/OI) → 后续 13 周收益', D_EX.dcorr['13'], '方向性极弱'],
+    ['Δ(净持仓/OI) → 后续 26 周收益', D_EX.dcorr['26'], '无预测力'],
+    ['净持仓/OI 水平 ↔ 同期价格（2012–15）', D_EX.lcorr['2012–15'], '弱负相关'],
+    ['净持仓/OI 水平 ↔ 同期价格（2016–19）', D_EX.lcorr['2016–19'], '强负相关：价格涨则净空扩'],
+    ['净持仓/OI 水平 ↔ 同期价格（2020–23）', D_EX.lcorr['2020–23'], '中等负相关'],
+    ['净持仓/OI 水平 ↔ 同期价格（2024–26）', D_EX.lcorr['2024–26'], '强负相关：镜像关系']
+  ];
+  var h = '';
+  rows.forEach(function(r){
+    var v = r[1].r, n = r[1].n;
+    h += '<tr><td>'+r[0]+'</td><td class="num"><span class="val '+(v>0?'pos':'neg')+'">'
+       + v.toFixed(3) + '</span></td><td class="num">'+n+'</td><td style="color:#a9b4c2">'+r[2]+'</td></tr>';
+  });
+  tb.innerHTML = h;
+})();
+</script>
+</body>
+</html>
