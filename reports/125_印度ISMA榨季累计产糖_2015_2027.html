@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>印度：ISMA 榨季累计产糖与开榨进度（2015/16–2026/27）</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#2d333b;--ink:#e6edf3;--muted:#8b98a5;--blue:#58a6ff;--sky:#56B4E9;--orange:#E69F00;--purple:#CC79A7;--verm:#F0643C;--ok:#009E73;--up:#F0643C;--dn:#56B4E9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 "Microsoft YaHei","PingFang SC",Arial,sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:26px 22px 46px}
+h1{font-size:24px;line-height:1.35;margin:0 0 6px}
+.subtitle{color:var(--muted);font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.badge{background:#1f2a3a;color:var(--blue);border:1px solid #2f4156;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:20px 0 14px}
+.kpi,.panel{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.kpi{padding:12px 14px}
+.kpi .lab{color:var(--muted);font-size:12px}
+.kpi .val{font-size:19px;font-weight:750;margin-top:3px;font-variant-numeric:tabular-nums}
+.kpi .sub{color:var(--muted);font-size:11px;margin-top:2px}
+.pos{color:var(--up)}.neg{color:var(--dn)}
+.panel{padding:14px 16px;margin-top:14px}
+.panel h2{font-size:16px;margin:0 0 4px;color:#cfe3f5}
+.panel .desc{color:var(--muted);font-size:12px;margin:0 0 10px}
+.chart{width:100%;height:460px}
+.verdict{margin-top:16px;padding:14px 16px;border:1px solid #4a3c1d;background:#231d10;border-radius:10px;color:#f5e3b0;font-size:13.5px}
+.verdict b{color:#ffd766}
+.verdict ul{margin:8px 0 0;padding-left:20px}
+.verdict li{margin:3px 0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.preset{display:flex;flex-wrap:wrap;gap:7px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px dashed #222933}
+.btn{font:12px/1 "Microsoft YaHei",Arial;cursor:pointer;border:1px solid var(--line);background:#12171e;color:#c3d0dc;border-radius:8px;padding:7px 11px}
+.btn:hover{border-color:#3d4a5c}
+.chip{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none;border:1px solid var(--line);background:#12171e;color:#8b98a5;border-radius:8px;padding:6px 11px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.chip.on{background:#1b2532;border-color:#3f5872;color:#e6edf3}
+.chip.cur{border-width:2px;border-color:#6b7f96}
+.chip .sw{width:20px;height:0;border-top-width:3px;border-top-style:solid;display:inline-block}
+.chip .bd{font-size:10px;padding:0 4px;border-radius:3px;background:#243040;color:#9fb3c6}
+.chip .bd.net{background:#2a2438;color:#c9a9e0}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:8px}
+th,td{border-bottom:1px solid #222933;padding:7px 8px;text-align:right;white-space:nowrap}
+th{background:#1b222b;color:#a9bcd0;font-weight:700}
+th:first-child,td:first-child{text-align:left}
+td.num,th.num{font-variant-numeric:tabular-nums}
+tr.cur td{background:#1a2431;color:#fff;font-weight:700}
+.table-scroll{overflow-x:auto}
+.note{color:var(--muted);font-size:11.5px;margin-top:12px;line-height:1.75}
+.note b{color:#b9c6d2}
+.warn{margin-top:14px;padding:12px 15px;border:1px solid #5a3030;background:#241414;border-radius:10px;color:#f0c0c0;font-size:12.5px;line-height:1.7}
+.warn b{color:#ff9d9d}
+.foot{margin-top:16px;color:#69788a;font-size:11px;text-align:right}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}.chart{height:380px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+  <div>
+    <h1>印度：ISMA 榨季累计产糖 × 开榨糖厂数</h1>
+    <div class="subtitle">2015/16 – 2026/27 · 12 个榨季 · 榨季自 10/1 起算，横轴取 <b>11 月–次年 9 月</b> 共 11 个月末累计点（依 ISMA 实际发布节奏，见下方口径说明）</div>
+    <div class="subtitle">数据口径：ISMA（Indian Sugar &amp; Bio-Energy Manufacturers Association）新闻稿 · 12 季中 8 季含 ISMA 原文核验 · 2026/27 截至 11/30</div>
+  </div>
+  <div class="badge">榨季进度 125</div>
+</header>
+
+<div class="verdict"><b>核心结论：26/27 的 11 月末同比 +38.9% 几乎全部来自马邦提前开榨这一件事，且伴随口径切换，不能外推全季。</b>
+截至 <b>11/30</b>，累计产糖 <b>57.06 万吨</b>，同比 <b>+38.9%</b>；开榨 <b>437 家</b>，同比 <b>+9 家</b>。这个增速要拆成三层看，前两层是「时点与口径」，第三层才是「量」：
+<ul>
+<li><b>① 马邦提前开榨（可核验的主因）</b>：分邦同比合计 <b>+160.9 万吨</b>，其中马邦 <b>+174.2 万吨</b>——单邦增量已是全国增量（159.2）的 <b>1.09 倍</b>。同期北方邦 <b>−33.2 万吨</b>（114 家 vs 117 家）、卡邦 +8.6、古吉拉特 +6.6、泰米尔纳德 +4.1。即：把马邦拿掉，全国是<b>净减</b>。马邦 194 家开榨 vs 上年 170 家，是时间前移，不是产能扩张。</li>
+<li><b>② 口径切换（方向明确、幅度不可精确拆）</b>：26/27 明确<b>不将糖分流制乙醇</b>，ISMA 报毛糖；25/26 报的是扣乙醇后的净糖（毛 312.1 → 净 279.7，分流 32.4 万吨）。若按毛对毛粗算（25/26 同期毛糖约 73.5 万吨），同比反而是 <b>−22.3%</b>。也就是说<b>表观 +38.9% 与毛口径下的负增长可以同时为真</b>——两者差异全部由口径与分流节奏造成。这个 −22.3% 依赖「分流在季内均匀发生」的假设，只能作方向判断，<b>不可作为定量结论引用</b>。</li>
+<li><b>③ 真实减产仍在</b>：ISMA 2026-11-25 首次预估全季 <b>265 万吨</b>，同比 −5.4%，近十年最低；面积 555.3 万公顷（−3.2%），马邦 −10%、卡邦 −7%、北方邦基本持平。11 月的高增与全季减产并不矛盾——前者是节奏，后者是总量。</li>
+</ul>
+按 265 的全季预估，11 月末进度已达 <b>21.5%</b>，而 15/16–25/26 十个可比榨季的历史区间仅 <b>6.9%–14.7%</b>。进度率翻倍本身就是提前开榨最干净的证据，也是本报告唯一不依赖口径折算的跨季可比指标。</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="lab">26/27 累计产糖（11/30）</div><div class="val">57.06 万吨</div><div class="sub pos">▲ 同比 +38.9%（上年 41.08）</div></div>
+  <div class="kpi"><div class="lab">26/27 开榨糖厂（11/30）</div><div class="val">437 家</div><div class="sub pos">▲ 同比 +9 家（上年 428）</div></div>
+  <div class="kpi"><div class="lab">26/27 全季预估</div><div class="val">265 万吨</div><div class="sub neg">▼ ISMA 11/25 首估 · 同比 −5.4%</div></div>
+  <div class="kpi"><div class="lab">11 月末进度率（对全季预估）</div><div class="val">21.5%</div><div class="sub">▲ 历史 10 季区间 6.9%–14.7%</div></div>
+  <div class="kpi"><div class="lab">净糖 11 月末箱体</div><div class="val">28.8–47.9 万吨</div><div class="sub">22/23–25/26 四季</div></div>
+  <div class="kpi"><div class="lab">12 季全季区间</div><div class="val">203 – 358 万吨</div><div class="sub">最低 16/17 干旱季</div></div>
+</div>
+
+<div class="warn"><b>⚠ 先读这一条再用图。</b>本表 12 季<b>不是同一口径</b>：
+<b>15/16–21/22 为毛糖</b>（ISMA 未扣乙醇分流）·<b>22/23–25/26 为净糖</b>（ISMA 标注 after diversion into ethanol）·<b>26/27 又回到毛糖</b>（本季无分流）。
+跨这个断点直接比同比会虚增或虚减，方向不确定。图例中每季标签后的 <b>毛</b>/<b>净</b> 角标即为口径标识，纵轴不做任何折算——请自行按口径分组阅读。
+唯一可比的是<b>同一口径内部</b>的逐年对比。跨断点若必须比较，只有两种做法：(a) 只比「同口径相邻季」；(b) 显式假设季内分流均匀、按毛/净差额还原后比较——本报告在结论中给出过一次该口径的粗算（毛对毛约 −22.3%），但该数<b>依赖均匀分流假设，仅供方向参考，不可定量引用</b>，故未入图、未入表。</div>
+
+<section class="panel">
+  <h2>榨季显示控制</h2>
+  <p class="desc">点击榨季标签可切换显隐，两张图同步生效；也可用右侧预设。标签后的「毛 / 净」为糖产量口径。</p>
+  <div class="preset">
+    <button class="btn" data-preset="all">全部 12 季</button>
+    <button class="btn" data-preset="recent">近六季 21/22–26/27</button>
+    <button class="btn" data-preset="net">净糖组 22/23–26/27</button>
+    <button class="btn" data-preset="cur">仅 26/27 + 25/26</button>
+    <button class="btn" data-preset="none">清空</button>
+  </div>
+  <div class="ctl" id="ctl"></div>
+</section>
+
+<section class="panel">
+  <h2>图 1 · 榨季累计产糖量</h2>
+  <p class="desc">单位 lakh tonnes（1 lakh t = 10 万吨 = 0.1 Mt）。横轴 11 月–9 月为月末累计值。<b>注意纵轴不做口径折算</b>：毛糖季与净糖季的曲线高度差含口径成分，不是纯产量差。26/27 为白色加粗线，仅 11 月一个实点（后续月份尚未发生）。</p>
+  <div id="chartSugar" class="chart"></div>
+</section>
+
+<section class="panel">
+  <h2>图 2 · 开榨糖厂数（累计开榨 / 在榨）</h2>
+  <p class="desc">单位「家」。与图 1 同横轴、同榨季筛选。这条曲线看的是<b>榨季启动时点</b>而非产能：11 月陡升代表提前开榨，季末急降代表收榨。26/27 的 11 月值为 437 家（历史同期偏高），但北方邦仅 114 家（同比 −3）。</p>
+  <div id="chartMills" class="chart"></div>
+</section>
+
+<section class="panel">
+  <h2>关键月末点总表</h2>
+  <p class="desc">取 11 月末、2 月末（榨季峰值附近）、9 月末（季末定案）三点。同比为对上一榨季同一月末。<b>跨毛/净断点的同比已做淡化处理，请对照右侧口径列阅读。</b></p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr>
+        <th>榨季</th>
+        <th class="num">11月末 万吨</th><th class="num">同比</th>
+        <th class="num">2月末 万吨</th><th class="num">同比</th>
+        <th class="num">9月末 万吨</th><th class="num">同比</th>
+        <th>口径</th>
+      </tr></thead>
+      <tbody>
+<tr><td>15/16</td><td class="num">23.4</td><td class="num">—</td><td class="num">199.4</td><td class="num">—</td><td class="num">251.0</td><td class="num">—</td><td class="num">毛</td></tr>
+<tr><td>16/17</td><td class="num">27.4</td><td class="num pos">▲ +17.4%</td><td class="num">162.4</td><td class="num neg">▼ -18.5%</td><td class="num">203.0</td><td class="num neg">▼ -19.1%</td><td class="num">毛</td></tr>
+<tr><td>17/18</td><td class="num">39.5</td><td class="num pos">▲ +44.1%</td><td class="num">230.5</td><td class="num pos">▲ +41.9%</td><td class="num">325.0</td><td class="num pos">▲ +60.1%</td><td class="num">毛</td></tr>
+<tr><td>18/19</td><td class="num">40.7</td><td class="num pos">▲ +3.0%</td><td class="num">247.7</td><td class="num pos">▲ +7.5%</td><td class="num">331.6</td><td class="num pos">▲ +2.0%</td><td class="num">毛</td></tr>
+<tr><td>19/20</td><td class="num">18.9</td><td class="num neg">▼ -53.7%</td><td class="num">194.8</td><td class="num neg">▼ -21.3%</td><td class="num">273.0</td><td class="num neg">▼ -17.7%</td><td class="num">毛</td></tr>
+<tr><td>20/21</td><td class="num">42.9</td><td class="num pos">▲ +127.6%</td><td class="num">233.7</td><td class="num pos">▲ +19.9%</td><td class="num">311.8</td><td class="num pos">▲ +14.2%</td><td class="num">毛</td></tr>
+<tr><td>21/22</td><td class="num">47.2</td><td class="num pos">▲ +10.0%</td><td class="num">252.9</td><td class="num pos">▲ +8.2%</td><td class="num">358.0</td><td class="num pos">▲ +14.8%</td><td class="num">毛</td></tr>
+<tr><td>22/23</td><td class="num">47.9</td><td class="num pos">▲ +1.5%</td><td class="num">257.6</td><td class="num pos">▲ +1.9%</td><td class="num">328.0</td><td class="num neg">▼ -8.4%</td><td class="num">净</td></tr>
+<tr><td>23/24</td><td class="num">43.2</td><td class="num neg">▼ -9.8%</td><td class="num">255.4</td><td class="num neg">▼ -0.9%</td><td class="num">313.5</td><td class="num neg">▼ -4.4%</td><td class="num">净</td></tr>
+<tr><td>24/25</td><td class="num">28.8</td><td class="num neg">▼ -33.4%</td><td class="num">220.2</td><td class="num neg">▼ -13.8%</td><td class="num">272.7</td><td class="num neg">▼ -13.0%</td><td class="num">净</td></tr>
+<tr><td>25/26</td><td class="num">41.1</td><td class="num pos">▲ +42.8%</td><td class="num">247.5</td><td class="num pos">▲ +12.4%</td><td class="num">279.7</td><td class="num pos">▲ +2.6%</td><td class="num">净</td></tr>
+<tr class="cur"><td>26/27</td><td class="num">57.1</td><td class="num pos">▲ +38.9%</td><td class="num">—</td><td class="num">—</td><td class="num">265.0 <span style="color:#8b98a5;font-size:11px">预</span></td><td class="num">—</td><td class="num">毛</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="note">
+  <b>口径说明。</b>
+  <b>① 榨季定义</b>：10/1 – 次年 9/30（sugar season, SS）。「11 月末」= 10/1–11/30 累计，非单月值。<b>横轴按要求从 11 月起始</b>，10 月不单列——ISMA 在 10 月通常尚无成体系的全国累计发布（榨季刚启动、开榨厂数不足百家）。
+  <b>② 单位</b>：lakh tonne = 10 万吨 = 0.1 Mt。表中「万吨」为 lakh t × 10。
+  <b>③ 指标选择的原因</b>：ISMA 新闻稿<b>只发布开榨厂数与产糖量两项</b>，<b>不发布入榨甘蔗量、不发布出糖率</b>——后两者是 NFCSF（全国合作糖厂联合会）的口径。因此本报告无法做「累计压榨」口径，主指标为累计产糖量。这与巴西 UNICA/MAPA 体系（压榨量 + ATR + mix 三项齐全）有本质差异，也是本报告不能照搬 116 号巴西报告结构的根本原因。
+  <b>④ 月份覆盖不完整</b>：ISMA 的实际发布节奏是<b>榨季前段密集（11 月–3 月双周或月度）、后段稀疏</b>（4 月起多数榨季停发常规进度稿，仅个别季有 4/15、4/30、5/31 点）。因此图上 4–9 月多为<b>空缺而非零值</b>，连线穿过。9 月末为季末定案值，来自 ISMA 季末新闻稿或年度回顾，与前段月末累计<b>非同一份报表的连续序列</b>，这一点在所有做印度榨季曲线时都必须说明。
+  <b>⑤ 2023/24 的 11 月点</b>为 ISMA 12/1 发布（截至 12/1 累计，等价于 11/30），与其 12/31 点并存。
+  <b>⑥ 修订与转引风险</b>：ISMA 会对历史值做修订，媒体转引亦偶有错记。本报告已记录四处已识别的分歧——(a) 2019/20 的 11/30，当期 PR 为 18.85/279 家，而 2020/21 PR 回溯引用为 20.72/309 家；(b) 2016/17 的 11/30，当期 PR 为 27.41/365 家，2017/18 PR 回溯引用为 27.82/393 家；(c) 2017/18 的 230.5 lakh t，ISMA 原稿记为 2/28 累计，部分媒体误记为 2/1；(d) 2022/23 的 2/28，当期报道为 257.6，而 2023/24 PR 的回溯同比基数为 258.48，差 0.9。表中一律<b>优先采用当期 PR 原值</b>，回溯引用值不覆盖；这使个别同比出现 ±1 个百分点的口径噪声，不影响趋势判断。
+  <b>⑦ 未做口径折算</b>：本报告<b>没有</b>把毛糖折成净糖或反之。理由是各季乙醇分流量的官方口径本身在变（22/23 约 410 万吨、23/24 约 170–180 万吨获批、24/25 约 37.5 万吨、25/26 约 32.5 万吨、26/27 为 0），强行折算会引入比原口径更大的误差。若需跨断点比较，建议只用「同口径相邻季」或另建折算表并明确标注假设。
+  <b>⑧ 2026/27 季末值为 ISMA 2026-11-25 首次预估</b>（265 万吨级，毛=净），<b>非实测</b>，且 ISMA 已声明将于 2027 年 1 月修正；政府同期预估为 275–285。该值仅用于计算进度率，不参与任何同比。
+</div>
+
+<div class="foot">报告 125 · 生成于 2026-12-05 17:46 · 数据文件 india_isma_monthly_cumulative_2015_2027.csv（67 行，含来源分级 A/B 与逐条 note）</div>
+</main>
+
+<script>
+const RAW = [{"season": "2015/16", "sugar": [23.35, 79.85, 142.53, 199.43, 237.0, null, null, null, null, null, 251.0], "mills": [340, 470, 510, null, 215, null, null, null, null, null, null], "basis": "gross"}, {"season": "2016/17", "sugar": [27.41, 80.9, 128.55, 162.45, null, null, null, null, null, null, 203.0], "mills": [365, 462, 334, null, null, null, null, null, null, null, null], "basis": "gross"}, {"season": "2017/18", "sugar": [39.51, 103.2, null, 230.5, 281.82, null, null, null, null, null, 325.0], "mills": [443, 485, null, null, 524, null, null, null, null, null, null], "basis": "gross"}, {"season": "2018/19", "sugar": [40.69, 111.72, 185.2, 247.68, null, 321.19, null, null, null, null, 331.6], "mills": [418, 507, 514, 466, null, 100, null, null, null, null, null], "basis": "gross"}, {"season": "2019/20", "sugar": [18.85, 77.95, 141.12, 194.84, 232.74, null, null, null, null, null, 273.0], "mills": [279, 437, 446, 453, 457, null, null, null, null, null, null], "basis": "gross"}, {"season": "2020/21", "sugar": [42.9, 110.22, 176.83, 233.7, 277.6, 299.5, 305.68, null, null, null, 311.8], "mills": [408, 481, 491, 502, 503, null, 7, null, null, null, null], "basis": "gross"}, {"season": "2021/22", "sugar": [47.21, 115.55, 187.08, 252.87, 309.87, null, null, null, null, null, 358.0], "mills": [416, 492, 507, 516, 518, null, null, null, null, null, null], "basis": "gross"}, {"season": "2022/23", "sugar": [47.9, 120.7, 193.5, 257.6, 299.6, null, null, null, null, null, 328.0], "mills": [434, 509, 516, 467, 532, null, null, null, null, null, null], "basis": "net"}, {"season": "2023/24", "sugar": [43.2, 111.8, 187.2, 255.38, 302.02, null, null, null, null, null, 313.5], "mills": [433, 512, 520, 466, 210, null, null, null, null, null, null], "basis": "net"}, {"season": "2024/25", "sugar": [28.76, 95.4, 164.79, 220.17, 248.78, null, null, null, null, null, 272.69], "mills": [376, 493, 500, 330, 95, null, null, null, null, null, null], "basis": "net"}, {"season": "2025/26", "sugar": [41.08, 118.97, 195.03, 247.54, 272.31, null, null, null, null, null, 279.7], "mills": [428, 504, 515, 305, 56, null, null, null, null, null, null], "basis": "net"}, {"season": "2026/27", "sugar": [57.06, null, null, null, null, null, null, null, null, null, null], "mills": [437, null, null, null, null, null, null, null, null, null, null], "basis": "gross"}];
+const MONTHS = ["11月", "12月", "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月"];
+const C = {blue:"#0072B2",orange:"#E69F00",sky:"#56B4E9",purple:"#CC79A7",ok:"#009E73",verm:"#D55E00",yellow:"#F0E442",white:"#FFFFFF"};
+/* 颜色 + 线型双线索（色弱安全）：毛糖季实线，净糖季虚线，当前季白色加粗 */
+const STYLE = [
+  {c:C.blue,   t:"solid"},  {c:C.orange, t:"solid"},  {c:C.sky,    t:"solid"},
+  {c:C.purple, t:"solid"},  {c:C.ok,     t:"solid"},  {c:C.verm,   t:"solid"},
+  {c:C.yellow, t:"solid"},
+  {c:C.blue,   t:"dashed"}, {c:C.orange, t:"dashed"}, {c:C.sky,    t:"dashed"},
+  {c:C.purple, t:"dashed"},
+  {c:C.white,  t:"solid", w:3.2}
+];
+const CUR = "2026/27";
+const RECENT = ["2021/22","2022/23","2023/24","2024/25","2025/26","2026/27"];
+const NETG   = ["2022/23","2023/24","2024/25","2025/26","2026/27"];
+const lab = s => { const p = s.split("/"); return p[0].slice(2) + "/" + p[1]; };
+let visible = new Set(RECENT);
+
+const AXIS = {
+  axisLine:{lineStyle:{color:"#3a4654"}},
+  axisTick:{show:false},
+  axisLabel:{color:"#8b98a5",fontSize:12},
+  splitLine:{lineStyle:{color:"#1f2630"}}
+};
+const TIP = {
+  trigger:"axis", axisPointer:{type:"line", lineStyle:{color:"#3a4654"}},
+  backgroundColor:"#12171e", borderColor:"#2d333b",
+  textStyle:{color:"#e6edf3",fontSize:12}, padding:[8,12], confine:true
+};
+
+function seriesFor(key, unit){
+  const out = [];
+  RAW.forEach((d, i) => {
+    if (!visible.has(d.season)) return;
+    const st = STYLE[i], isCur = d.season === CUR;
+    out.push({
+      name: lab(d.season) + (d.basis === "net" ? " 净" : " 毛"),
+      type:"line", data:d[key], smooth:false,
+      symbol: isCur ? "circle" : "none", symbolSize: isCur ? 7 : 4,
+      connectNulls:true, z: isCur ? 10 : 2,
+      lineStyle:{color:st.c, width: st.w || 2, type: st.t},
+      itemStyle:{color:st.c},
+      emphasis:{focus:"series", lineStyle:{width:4}}
+    });
+  });
+  return out;
+}
+function option(key, unit, ymax){
+  const ss = seriesFor(key, unit);
+  return {
+    tooltip: Object.assign({}, TIP, { valueFormatter: v => v == null ? "—" : v.toLocaleString("en-US",{maximumFractionDigits:1}) + " " + unit }),
+    legend:{show:false},
+    grid:{left:66,right:26,top:24,bottom:38},
+    xAxis: Object.assign({type:"category", boundaryGap:false, data:MONTHS}, AXIS),
+    yAxis: Object.assign({type:"value", name:unit, min:0, max:ymax, nameTextStyle:{color:"#8b98a5",fontSize:12,padding:[0,0,0,-34]}}, AXIS),
+    series: ss,
+    graphic: ss.length ? [] : [{type:"text", left:"center", top:"middle",
+      style:{text:"未选择任何榨季 —— 点击上方标签选择", fill:"#6b7484", fontSize:13}}]
+  };
+}
+
+const chSugar = echarts.init(document.getElementById("chartSugar"));
+const chMills = echarts.init(document.getElementById("chartMills"));
+const OPT = {
+  sugar: () => option("sugar", "lakh t", 400),
+  mills: () => option("mills", "家", 560)
+};
+function draw(){
+  chSugar.setOption(OPT.sugar(), true);
+  chMills.setOption(OPT.mills(), true);
+}
+
+const ctl = document.getElementById("ctl");
+RAW.forEach((d, i) => {
+  const b = document.createElement("span");
+  const st = STYLE[i];
+  b.className = "chip" + (visible.has(d.season) ? " on" : "") + (d.season === CUR ? " cur" : "");
+  b.dataset.season = d.season;
+  b.innerHTML = '<i class="sw" style="border-top-color:' + st.c + ';border-top-style:' +
+                (st.t === "dashed" ? "dashed" : "solid") + '"></i>' + lab(d.season) +
+                '<span class="bd ' + d.basis + '">' + (d.basis === "net" ? "净" : "毛") + '</span>';
+  b.addEventListener("click", () => {
+    visible.has(d.season) ? visible.delete(d.season) : visible.add(d.season);
+    b.classList.toggle("on", visible.has(d.season));
+    draw();
+  });
+  ctl.appendChild(b);
+});
+document.querySelectorAll("[data-preset]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const p = btn.dataset.preset;
+    const all = RAW.map(d => d.season);
+    visible = new Set(p === "all" ? all : p === "recent" ? RECENT : p === "net" ? NETG
+              : p === "cur" ? ["2026/27","2025/26"] : []);
+    document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", visible.has(c.dataset.season)));
+    draw();
+  });
+});
+draw();
+window.addEventListener("resize", () => { chSugar.resize(); chMills.resize(); });
+</script>
+</body>
+</html>
