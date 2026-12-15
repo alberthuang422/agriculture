@@ -90,32 +90,36 @@ async function fetchTV(symbols) {
     '--data-binary', body];
 
   let lastErr = null;
-  for (const proxy of [...TV_PROXIES, null]) {
-    try {
-      const args = proxy ? ['-x', proxy, ...base] : base;
-      const txt = await new Promise((resolve, reject) => {
-        execFile('curl', args, { timeout: 25000, maxBuffer: 8 << 20 }, (err, stdout) => {
-          if (err) return reject(new Error(err.message));
-          if (!stdout || !stdout.trim().startsWith('{')) return reject(new Error('empty response'));
-          resolve(stdout);
+  // 每个代理试 2 轮：本机代理偶发瞬时失败（curl 5/28），单轮全灭会把 17 个外盘整块打掉
+  const attempts = [...TV_PROXIES, null];
+  for (let round = 0; round < 2; round++) {
+    for (const proxy of attempts) {
+      try {
+        const args = proxy ? ['-x', proxy, ...base] : base;
+        const txt = await new Promise((resolve, reject) => {
+          execFile('curl', args, { timeout: 25000, maxBuffer: 8 << 20 }, (err, stdout) => {
+            if (err) return reject(new Error(err.message));
+            if (!stdout || !stdout.trim().startsWith('{')) return reject(new Error('empty response'));
+            resolve(stdout);
+          });
         });
-      });
-      const j = JSON.parse(txt);
-      for (const row of j.data || []) {
-        const [, close, changePct, changeAbs, vol, oi] = row.d || [];
-        if (close === null || close === undefined) continue;
-        out[row.s] = {
-          close,
-          changePct,
-          changeAbs,
-          volume: Number(vol) || 0,
-          oi: Number(oi) || 0,
-        };
+        const j = JSON.parse(txt);
+        for (const row of j.data || []) {
+          const [, close, changePct, changeAbs, vol, oi] = row.d || [];
+          if (close === null || close === undefined) continue;
+          out[row.s] = {
+            close,
+            changePct,
+            changeAbs,
+            volume: Number(vol) || 0,
+            oi: Number(oi) || 0,
+          };
+        }
+        if (Object.keys(out).length) return out;
+        lastErr = new Error('no rows');
+      } catch (e) {
+        lastErr = e;
       }
-      if (Object.keys(out).length) return out;
-      lastErr = new Error('no rows');
-    } catch (e) {
-      lastErr = e;
     }
   }
   throw lastErr || new Error('unreachable');
@@ -127,6 +131,9 @@ async function fetchTV(symbols) {
 // ---------------- 组装快照 ----------------
 let cache = { at: 0, payload: null };
 const CACHE_MS = 4000;
+// 外盘最近一次成功快照：TV 偶发全挂（代理瞬时故障）时用它兜底，
+// 宁可显示带「缓存」标记的旧值，也不要让 17 个外盘整块从热力图消失。
+let tvLast = null; // { at, data }
 
 async function buildSnapshot() {
   const tvCodes = SYMBOLS.filter(s => s.src === 'tv').map(s => s.code);
@@ -145,14 +152,26 @@ async function buildSnapshot() {
     fetchTV(tvCodes),
   ]);
   const sina = sinaR.status === 'fulfilled' ? sinaR.value : {};
-  const tv = tvR.status === 'fulfilled' ? tvR.value : {};
+  let tv = tvR.status === 'fulfilled' ? tvR.value : {};
+  // 外盘兜底：TV 拉取失败/为空时用最近一次成功快照，避免 17 个外盘整块消失。
+  // 兜底数据打上 cachedAt 标记（前端标注「缓存」，不冒充实时）。
+  let tvStale = 0;
+  if (tvR.status === 'fulfilled' && Object.keys(tv).length) {
+    tvLast = { at: Date.now(), data: tv };
+  } else if (tvLast && Object.keys(tvLast.data).length) {
+    tv = tvLast.data;
+    tvStale = Date.now() - tvLast.at;
+  }
   let kline = {};
   if (needK) {
     try { kline = await getDailyK(cn.map(s => s.code)); }
     catch (e) { errors.push('新浪日K：' + e.message); }
   }
   if (sinaR.status === 'rejected') errors.push('新浪：' + sinaR.reason.message);
-  if (tvR.status === 'rejected') errors.push('TradingView：' + tvR.reason.message);
+  if (tvR.status === 'rejected') {
+    if (tvStale) errors.push('TradingView 暂不可用，外盘显示 ' + Math.max(1, Math.round(tvStale / 60000)) + ' 分钟前缓存');
+    else errors.push('TradingView：' + tvR.reason.message);
+  }
 
   const rows = [];
   for (const s of SYMBOLS) {
@@ -212,6 +231,7 @@ async function buildSnapshot() {
         base = '昨收';
         oi = t.oi; volume = t.volume;
         mode = 'delay'; srcOk = 'tv';
+        if (tvStale) mode = 'stale';
       }
     }
 
@@ -233,7 +253,7 @@ async function buildSnapshot() {
       contract: s.contract || '', src: s.src,
       price, prev, chgPct, chgAbs: price - prev,
       volume, oi, weight, base, mode, ts, quoteDate,
-      srcLabel: SRC_LABEL[srcOk] + (mode === 'delay' ? ' · 延迟10分' : ''),
+      srcLabel: SRC_LABEL[srcOk] + (mode === 'delay' ? ' · 延迟10分' : mode === 'stale' ? ' · 缓存' : ''),
       closed: sess.closed, sessionLabel: sess.label, sessionReason: sess.reason,
       ok: true,
     });
@@ -252,6 +272,7 @@ async function buildSnapshot() {
     stats: {
       total: ok.length, up, down, flat: ok.length - up - down,
       delay: ok.filter(r => r.mode === 'delay').length,
+      stale: ok.filter(r => r.mode === 'stale').length,
       closed: ok.filter(r => r.closed).length,
       avg: ok.length ? ok.reduce((a, r) => a + r.chgPct, 0) / ok.length : 0,
     },

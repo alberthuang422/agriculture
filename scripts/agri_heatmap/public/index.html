@@ -469,6 +469,7 @@ function renderList(){
       const sig = r.chgPct > 0.005 ? '▲' : r.chgPct < -0.005 ? '▼' : '—';
       row.innerHTML = '<div class="nm">' + r.name + '<i>' + r.id + '</i>'
         + (r.mode === 'delay' ? '<span class="tag">延迟</span>' : '')
+        + (r.mode === 'stale' ? '<span class="tag">缓存</span>' : '')
         + (r.closed ? '<span class="tag off">' + (r.sessionReason === 'lunch' ? '午休' : '收盘') + '</span>' : '')
         + '</div>'
         + '<div class="pv">' + r.price.toFixed(r.dec) + '</div>'
@@ -502,6 +503,7 @@ function renderStats(){
   const a = pool.length ? pool.reduce((s, r) => s + r.chgPct, 0) / pool.length : 0;
   const cls = a > 0.005 ? 'up' : a < -0.005 ? 'dn' : 'fl';
   const delay = pool.filter(r => r.mode === 'delay').length;
+  const stale = pool.filter(r => r.mode === 'stale').length;
   const openCnt = pool.filter(r => !r.closed).length;
   const closedCnt = pool.length - openCnt;
   // 夜盘时段若国内品种因「日盘价未更新」被剔除，要明说，否则用户会以为品种丢了
@@ -514,7 +516,8 @@ function renderStats(){
     + '<span>均值 <b class="' + cls + '">' + (a > 0.005 ? '▲' : a < -0.005 ? '▼' : '—') + Math.abs(a).toFixed(2) + '%</b></span>'
     + '<span>交易中 <b>' + openCnt + '</b> / 收盘 <b>' + closedCnt + '</b></span>'
     + (blocked ? '<span>待更新 <b>' + blocked + '</b></span>' : '')
-    + (delay ? '<span>延迟源 <b>' + delay + '</b></span>' : '');
+    + (delay ? '<span>延迟源 <b>' + delay + '</b></span>' : '')
+    + (stale ? '<span>缓存 <b>' + stale + '</b></span>' : '');
   document.getElementById('list-title').textContent =
     STATE.scope === 'abroad' ? '外盘明细（按涨幅排序）' : '品种明细（按涨幅排序）';
 }

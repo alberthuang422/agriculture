@@ -19,7 +19,7 @@ function killPort() {
   } catch { return false; }
   const pids = new Set();
   for (const line of out.split(/\r?\n/)) {
-    if (!line.includes(':LISTENING')) continue;
+    if (!line.includes('LISTENING')) continue;
     // 只匹配本地地址列里的 :8787（避免命中 87870 之类）
     const cols = line.trim().split(/\s+/);
     if (!cols[1] || !new RegExp(`:${PORT}$`).test(cols[1])) continue;
