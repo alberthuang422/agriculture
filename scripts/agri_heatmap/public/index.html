@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>农产品热力图</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#151a21; --line:#232a33; --text:#e6e9ee; --dim:#8b95a3;
+    /* 涨＝红、跌＝绿（中国市场惯例）。色阶取 Okabe–Ito 色弱安全系的朱红 / 蓝绿，
+       避开纯红纯绿在红绿色盲下不可分辨的问题；同时每一块恒带 ▲▼ 与百分比文字，
+       不让颜色单独承载信息。 */
+    --up-1:#4a2c33; --up-2:#71343c; --up-3:#a03f45; --up-4:#cf5b50;
+    --dn-1:#243c39; --dn-2:#2c534a; --dn-3:#32705f; --dn-4:#3f9276;
+    --flat:#2b323c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-variant-numeric:tabular-nums;
+    display:flex; flex-direction:column; height:100vh; overflow:hidden;
+  }
+
+  header{
+    display:flex; align-items:center; gap:18px;
+    padding:11px 18px; border-bottom:1px solid var(--line); background:var(--panel);
+    flex:0 0 auto;
+  }
+  .brand{font-size:15px; font-weight:600; letter-spacing:.3px; white-space:nowrap}
+  .brand span{color:var(--dim); font-weight:400; font-size:12px; margin-left:8px}
+  .stats{display:flex; gap:14px; font-size:12px; color:var(--dim); flex-wrap:wrap}
+  .stats b{font-weight:600}
+  .spacer{flex:1}
+  .seg{display:flex; border:1px solid var(--line); border-radius:6px; overflow:hidden}
+  .seg button{
+    background:transparent; border:0; color:var(--dim); padding:5px 11px; font-size:12px;
+    cursor:pointer; font-family:inherit;
+  }
+  .seg button.on{background:#22303f; color:var(--text)}
+  .seg button+button{border-left:1px solid var(--line)}
+
+  .tabs{display:flex; gap:2px; background:#0f141a; border:1px solid var(--line); border-radius:7px; padding:2px}
+  .tabs button{
+    background:transparent; border:0; color:var(--dim); padding:4px 12px; font-size:12.5px;
+    cursor:pointer; font-family:inherit; border-radius:5px; white-space:nowrap;
+    display:flex; align-items:center; gap:5px; transition:background .13s,color .13s;
+  }
+  .tabs button:hover{color:var(--text)}
+  .tabs button.on{background:#22303f; color:var(--text); font-weight:600}
+  .tabs small{color:var(--dim); font-size:10.5px; font-weight:400}
+  .tabs button.on small{color:#8fa0b5}
+  .live{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--dim); white-space:nowrap}
+  .dot{width:7px; height:7px; border-radius:50%; background:#3f9276}
+  .dot.pulse{animation:p 2s infinite}
+  @keyframes p{0%{box-shadow:0 0 0 0 rgba(63,146,118,.55)}70%{box-shadow:0 0 0 7px rgba(63,146,118,0)}100%{box-shadow:0 0 0 0 rgba(63,146,118,0)}}
+  .dot.err{background:#cf5b50}
+
+  main{flex:1; display:flex; min-height:0}
+  #map{flex:1; position:relative; min-width:0}
+  svg{display:block; width:100%; height:100%}
+
+  .grp-label{fill:#aab4c2; font-size:11px; font-weight:600; letter-spacing:.4px; pointer-events:none}
+  .grp-sub{font-size:10px; pointer-events:none}
+
+  .node{cursor:pointer}
+  .node rect{transition:filter .12s}
+  .node:hover rect{filter:brightness(1.25)}
+  .node.dim{opacity:.2}
+  .node text{pointer-events:none}
+
+  aside{
+    width:302px; flex:0 0 302px; border-left:1px solid var(--line);
+    background:var(--panel); display:flex; flex-direction:column; min-height:0;
+  }
+  .aside-hd{
+    padding:10px 14px; border-bottom:1px solid var(--line);
+    font-size:12px; color:var(--dim); display:flex; justify-content:space-between; align-items:center;
+  }
+  .aside-bd{overflow-y:auto; flex:1; padding:6px 0 14px}
+  .aside-bd::-webkit-scrollbar{width:8px}
+  .aside-bd::-webkit-scrollbar-thumb{background:#2b323c; border-radius:4px}
+
+  .grow{display:flex; align-items:baseline; gap:7px; padding:9px 14px 4px; font-size:12px; font-weight:600}
+  .grow small{color:var(--dim); font-weight:400; font-size:11px}
+  .row{
+    display:grid; grid-template-columns:1fr auto auto; gap:8px; align-items:center;
+    padding:5px 14px; font-size:12px;
+  }
+  .row.hi{background:#1b222b}
+  .row .nm{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .row .nm i{font-style:normal; color:var(--dim); font-size:10.5px; margin-left:5px}
+  .row .pv{color:var(--dim); text-align:right; font-size:11.5px}
+  .row .pc{text-align:right; font-weight:600; min-width:62px}
+  .tag{font-size:9px; padding:0 3px; border-radius:2px; background:#2b323c; color:#8b95a3; margin-left:4px; vertical-align:1px}
+  .tag.off{background:#33383f; color:#9aa3ad}
+
+  .up{color:#cf5b50} .dn{color:#3f9276} .fl{color:#8b95a3}
+
+  footer{
+    flex:0 0 auto; padding:7px 18px; border-top:1px solid var(--line);
+    font-size:11px; color:var(--dim); display:flex; gap:16px; flex-wrap:wrap; background:var(--panel);
+  }
+  .warn{color:#d8a657}
+  @media(max-width:900px){ aside{display:none} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">农产品热力图<span>Agri Heatmap</span></div>
+  <div class="tabs" id="tabs">
+    <button data-scope="all" class="on">内外盘<small id="c-all"></small></button>
+    <button data-scope="abroad">仅外盘<small id="c-abroad"></small></button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="spacer"></div>
+  <div class="seg" id="seg">
+    <button data-w="oi" class="on">持仓量</button>
+    <button data-w="volume">成交量</button>
+    <button data-w="even">等权</button>
+  </div>
+  <div class="live"><span class="dot pulse" id="dot"></span><span id="clock">连接中…</span></div>
+</header>
+
+<main>
+  <div id="map"><svg id="svg"></svg></div>
+  <aside>
+    <div class="aside-hd"><span id="list-title">品种明细（按涨幅排序）</span><span id="asof"></span></div>
+    <div class="aside-bd" id="list"></div>
+  </aside>
+</main>
+
+<footer>
+  <span>涨跌基准：国内＝昨结算价 · 外盘＝昨收盘价</span>
+  <span>外盘为真实交割月合约（非连续合约）</span>
+  <span>面积＝持仓量（可切换成交量／等权；已做幂律压缩，避免小品种退化成细条）</span>
+  <span id="note-delay"></span>
+</footer>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+// scope: all = 内外盘合并；abroad = 仅外盘（ICE / CBOT / CME / ICE EU）
+const STATE = { snap: null, weight: 'oi', scope: 'all' };
+
+// 当前 tab 下的行（未取到价的也排除）
+function scopedRows() {
+  const rows = (STATE.snap ? STATE.snap.rows : []).filter(r => r.ok);
+  if (STATE.scope === 'abroad') return rows.filter(r => r.src === 'tv');
+  return rows;
+}
+
+// 文字宽度测量（用于判断某块能否放下某行文字）
+const _mc = document.createElement('canvas').getContext('2d');
+function tw(txt, size, bold){
+  _mc.font = (bold ? '600 ' : '') + size + 'px -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
+  return _mc.measureText(txt).width;
+}
+
+function colorFor(pct){
+  if (Math.abs(pct) < 0.005) return 'var(--flat)';
+  const t = Math.min(Math.abs(pct), 3) / 3;
+  const lv = t < 0.22 ? 1 : t < 0.45 ? 2 : t < 0.72 ? 3 : 4;
+  return pct > 0 ? 'var(--up-' + lv + ')' : 'var(--dn-' + lv + ')';
+}
+
+// ---------- squarified treemap ----------
+function squarify(items, x, y, w, h){
+  const out = [];
+  const total = items.reduce((s, i) => s + i.value, 0);
+  if (!(total > 0) || w <= 0 || h <= 0) return out;
+  // 面积留 0.4% 余量：浮点累加会让最后一条的剩余条带退化为 0 或负数，
+  // 导致面积最小的品种被整块丢弃（实测丢过育肥牛）。留余量 + 下方钳位可根治。
+  const k = (w * h * 0.996) / total;
+  const list = items.map(i => Object.assign({}, i, { area: i.value * k }));
+  let row = [], rx = x, ry = y, rw = w, rh = h;
+
+  const worst = (r, side) => {
+    if (!r.length || !(side > 0)) return Infinity;
+    const s = r.reduce((a, b) => a + b.area, 0);
+    const mx = Math.max.apply(null, r.map(i => i.area));
+    const mn = Math.min.apply(null, r.map(i => i.area));
+    return Math.max((side * side * mx) / (s * s), (s * s) / (side * side * mn));
+  };
+  const flush = () => {
+    if (!row.length) return;
+    const s = row.reduce((a, b) => a + b.area, 0);
+    if (!(s > 0)) { row = []; return; }
+    if (rw >= rh) {
+      const cw = Math.min(s / rh, rw);
+      let yy = ry;
+      for (const it of row) {
+        const ih = Math.min(it.area / cw, ry + rh - yy);
+        out.push(Object.assign({}, it, { x: rx, y: yy, w: cw, h: Math.max(ih, 0) }));
+        yy += Math.max(ih, 0);
+      }
+      rx += cw; rw = Math.max(rw - cw, 0);
+    } else {
+      const ch = Math.min(s / rw, rh);
+      let xx = rx;
+      for (const it of row) {
+        const iw = Math.min(it.area / ch, rx + rw - xx);
+        out.push(Object.assign({}, it, { x: xx, y: ry, w: Math.max(iw, 0), h: ch }));
+        xx += Math.max(iw, 0);
+      }
+      ry += ch; rh = Math.max(rh - ch, 0);
+    }
+    row = [];
+  };
+
+  for (const it of list) {
+    const side = Math.min(rw, rh);
+    if (!row.length || worst(row.concat([it]), side) <= worst(row, side)) {
+      row.push(it);
+    } else {
+      flush();
+      row.push(it);
+    }
+  }
+  flush();
+  return out;
+}
+
+function el(tag, attrs, parent){
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+const fmt = v => !v ? '—' : v >= 1e4 ? (v / 1e4).toFixed(1) + '万' : String(Math.round(v));
+
+function weightRaw(r){
+  if (STATE.weight === 'even') return 1;
+  if (STATE.weight === 'volume') return r.volume || 0;
+  return r.weight || 0;
+}
+// 幂律压缩：持仓量跨度可达 4 个数量级（粳米 3 万 vs 玉米 86 万），线性映射会把小品种
+// 压成几像素的细条。取指数 0.42（比平方根更强），既保住量级层次，又让小品种可读。
+const W_EXP = 0.42;
+function weightVal(r){ return Math.pow(Math.max(weightRaw(r), 1), W_EXP); }
+
+// 组内最小可读宽度保障：压缩后仍可能出现极窄条（如育肥牛被挤到 7px），
+// 这里给每块设一个下限面积，代价是略微牺牲严格等比，换取无不可读的死块。
+const MIN_FRAC = 0.055;   // 每块至少占组面积的 5.5%（组内 5 块时略超，会被下面的等比放大抵消）
+function enforceMin(arr){
+  if (arr.length < 2) return arr;
+  const sum = arr.reduce((s, i) => s + i.value, 0);
+  const floor = sum * MIN_FRAC;
+  return arr.map(i => Object.assign({}, i, { value: Math.max(i.value, floor) }));
+}
+
+// ---------- 主渲染 ----------
+function render(){
+  const snap = STATE.snap;
+  if (!snap) return;
+  const svg = document.getElementById('svg');
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+  const box = svg.getBoundingClientRect();
+  const W = Math.max(box.width, 360), H = Math.max(box.height, 320);
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+  const ok = scopedRows();
+  const byG = {};
+  for (const g of snap.groups) byG[g.id] = [];
+  for (const r of ok) (byG[r.grp] || (byG[r.grp] = [])).push(r);
+
+  const gItems = snap.groups
+    .map(g => {
+      const rs = (byG[g.id] || []).slice().sort((a, b) => weightVal(b) - weightVal(a));
+      return { id: g.id, name: g.name, rows: rs, value: rs.reduce((s, r) => s + weightVal(r), 0) };
+    })
+    .filter(g => g.rows.length && g.value > 0);
+
+  const HEAD = 15;
+  const gRects = squarify(gItems, 0, 0, W, H);
+
+  for (const g of gRects) {
+    const gx = g.x + 1, gy = g.y + 1;
+    const gw = Math.max(g.w - 2, 0), gh = Math.max(g.h - 2, 0);
+    if (gw < 6 || gh < 6) continue;
+
+    el('rect', { x: gx, y: gy, width: gw, height: gh, fill: '#11161c', stroke: '#2a323d', 'stroke-width': 1 }, svg);
+
+    const avg = g.rows.reduce((s, r) => s + r.chgPct, 0) / g.rows.length;
+    const pctTxt = (avg > 0.005 ? '▲' : avg < -0.005 ? '▼' : '—') + Math.abs(avg).toFixed(2) + '%';
+    const nameW = tw(g.name, 11, true);
+    const subW = tw(pctTxt, 10, false);
+    const showHead = gh > 58 && gw > nameW + 26;
+
+    if (showHead) {
+      const t1 = el('text', { x: gx + 6, y: gy + 11.5, class: 'grp-label' }, svg);
+      t1.textContent = g.name;
+      if (gw > nameW + subW + 22) {
+        const t2 = el('text', {
+          x: gx + 6 + nameW + 7, y: gy + 11.5, class: 'grp-sub',
+          fill: avg > 0.005 ? '#cf5b50' : avg < -0.005 ? '#3f9276' : '#6c7887',
+        }, svg);
+        t2.textContent = pctTxt;
+      }
+    }
+
+    const top = gy + (showHead ? HEAD : 2);
+    const ih = gh - (showHead ? HEAD : 2) - 2;
+    if (ih < 8 || gw < 8) continue;
+
+    const rawNodes = g.rows.map(r => Object.assign({}, r, { value: weightVal(r) }));
+    const nodes = squarify(enforceMin(rawNodes), gx + 2, top, gw - 4, ih);
+    for (const n of nodes) drawNode(svg, n);
+  }
+}
+
+function drawNode(svg, n){
+  const P = 1.1;
+  const x = n.x + P / 2, y = n.y + P / 2, w = n.w - P, h = n.h - P;
+  if (w < 1.2 || h < 1.2) return;
+
+  const g = el('g', { class: 'node', 'data-id': n.id }, svg);
+  el('rect', { x: x, y: y, width: w, height: h, fill: colorFor(n.chgPct), rx: 1.5 }, g);
+
+  const sign = n.chgPct > 0.005 ? '▲' : n.chgPct < -0.005 ? '▼' : '';
+  const pctTxt = sign + Math.abs(n.chgPct).toFixed(2) + '%';
+  const cx = x + w / 2;
+  const inner = w - 6;              // 左右各留 3px
+
+  // 逐级降级：能放几行放几行，都不行时只留代码
+  const fsName = Math.min(Math.max(Math.sqrt(w * h) / 7, 8.5), 13);
+  const fsPct = Math.min(Math.max(Math.sqrt(w * h) / 6.5, 9), 15.5);
+  const lines = [];
+
+  if (fsName >= 9 && tw(n.name, fsName, true) <= inner) {
+    lines.push({ t: n.name, size: fsName, bold: true, opacity: 0.96 });
+  }
+  const pxTxt = n.price.toFixed(n.dec);
+  if (lines.length && h > 46 && tw(pxTxt, 10, false) <= inner) {
+    lines.push({ t: pxTxt, size: 10, bold: false, opacity: 0.78 });
+  }
+  const pctSize = lines.length ? Math.min(fsPct, 14) : fsPct;
+  if (tw(pctTxt, pctSize, true) <= inner) {
+    lines.push({ t: pctTxt, size: pctSize, bold: true, opacity: 1 });
+  }
+  if (!lines.length && h > 10 && tw(n.id, 9, true) <= inner) {
+    lines.push({ t: n.id, size: 9, bold: true, opacity: 0.96 });
+  }
+
+  const gap = 1.5;
+  const totalH = lines.reduce((s, l) => s + l.size, 0) + gap * Math.max(lines.length - 1, 0);
+  // 给左下角的状态标记预留底部空间，避免主文字与胶囊重叠。
+  //   块足够大时文字整体上移让出底部条带；小块则让标记降级，不挤文字。
+  const badgeReserve = (w >= 60 && h >= 30) ? 14 : 0;
+  const availH = h - badgeReserve - 3;
+  if (lines.length && totalH <= availH) {
+    let cy = y + (availH - totalH) / 2;
+    for (const l of lines) {
+      const t = el('text', {
+        x: cx, y: cy + l.size * 0.8, 'text-anchor': 'middle',
+        fill: '#f2f5f9', 'font-size': l.size,
+        'font-weight': l.bold ? 600 : 400, 'fill-opacity': l.opacity,
+      }, g);
+      t.textContent = l.t;
+      cy += l.size + gap;
+    }
+  }
+
+  // ---------- 左下角：收盘状态标记 ----------
+  // 设计要求（色弱安全）：不能只靠颜色区分，必须叠加符号 + 文字。
+  //   已收盘 → 「■ 已收盘」半透明深底胶囊
+  //   盘中   → 「● 盘中」亮底胶囊
+  // 空间不足（块太小）时只画符号，再不足就省略，避免压住文字。
+  drawSessionBadge(g, n, x, y, w, h);
+
+  const tip = el('title', {}, g);
+  const qtime = n.ts ? (n.quoteDate ? n.quoteDate + ' ' : '') + fmtTs(n.ts) : '';
+  const stxt = n.closed
+    ? (n.sessionReason === 'lunch' ? '午休（11:30–13:30 暂停）' : '已收盘')
+    : '交易中';
+  tip.textContent = [
+    n.name + '  ' + n.id + ' · ' + n.ex,
+    '最新 ' + n.price.toFixed(n.dec) + ' ' + n.unit + (qtime ? '   @ ' + qtime : ''),
+    '涨跌 ' + (n.chgPct > 0 ? '+' : '') + n.chgPct.toFixed(2) + '%   基准 ' + n.base + ' ' + n.prev.toFixed(n.dec),
+    '持仓 ' + fmt(n.oi) + ' 手   成交 ' + fmt(n.volume),
+    '状态 ' + stxt,
+    '来源 ' + n.srcLabel,
+  ].join('\n');
+}
+
+// 左下角交易状态标记：三档降级（全标签 → 仅符号 → 省略）
+// 三种状态在**符号 + 文字 + 颜色明度**上同时区分（色弱安全，不单靠颜色）：
+//   ● 交易中   —— 实心圆 + 亮白，最醒目
+//   ⏸ 午休     —— 暂停符 + 中等明度
+//   ■ 已收盘   —— 方块 + 低明度，视觉后退
+function drawSessionBadge(g, n, x, y, w, h){
+  const reason = n.sessionReason;
+  const isOpen = !n.closed;
+  const isLunch = reason === 'lunch';
+
+  const sym = isOpen ? '●' : (isLunch ? '‖' : '■');
+  const txt = isOpen ? '交易中' : (isLunch ? '午休' : '已收盘');
+
+  const fs = 9;
+  const padX = 3.2;
+  const capH = 12.5;
+  const label = sym + ' ' + txt;
+  const needW = tw(label, fs, true) + padX * 2;
+
+  const bx = x + 2.5;
+  const by = y + h - capH - 2.5;
+  if (by < y + 2) return;                        // 高度不足直接放弃
+
+  const canFull = w >= needW + 5 && h >= capH + 6;
+  const canDot = w >= 14 && h >= 14;
+
+  const bg = isOpen ? 'rgba(8,12,18,.34)' : isLunch ? 'rgba(8,12,18,.42)' : 'rgba(8,12,18,.50)';
+  const bd = isOpen ? 'rgba(255,255,255,.60)' : isLunch ? 'rgba(255,255,255,.42)' : 'rgba(255,255,255,.28)';
+  const fg = isOpen ? '#ffffff' : isLunch ? 'rgba(255,255,255,.86)' : 'rgba(255,255,255,.70)';
+
+  if (canFull) {
+    el('rect', {
+      x: bx, y: by, width: needW, height: capH, rx: 2,
+      fill: bg, stroke: bd, 'stroke-width': .8,
+    }, g);
+    const t = el('text', {
+      x: bx + padX + 0.5, y: by + capH * 0.72,
+      fill: fg, 'font-size': fs, 'font-weight': isOpen ? 700 : 600,
+      'letter-spacing': '.2px',
+    }, g);
+    t.textContent = label;
+  } else if (canDot) {
+    // 空间很小：只留符号，靠形状区分（● / ⏸ / ■）
+    const t = el('text', {
+      x: bx + 1, y: by + capH * 0.78,
+      fill: fg, 'font-size': 10, 'font-weight': 700,
+    }, g);
+    t.textContent = sym;
+  }
+}
+
+// 新浪时间字段有 HHMMSS 与 HH:MM:SS 两种写法，统一成可读格式
+function fmtTs(ts){
+  const s = String(ts).trim();
+  if (/^\d{6}$/.test(s)) return s.slice(0,2) + ':' + s.slice(2,4) + ':' + s.slice(4,6);
+  return s;
+}
+
+// ---------- 侧栏 ----------
+function renderList(){
+  const snap = STATE.snap;
+  const box = document.getElementById('list');
+  box.innerHTML = '';
+  const pool = scopedRows();
+
+  for (const g of snap.groups) {
+    const rs = pool.filter(r => r.grp === g.id).sort((a, b) => b.chgPct - a.chgPct);
+    if (!rs.length) continue;
+    const avg = rs.reduce((s, r) => s + r.chgPct, 0) / rs.length;
+    const gs = avg > 0.005 ? '▲' : avg < -0.005 ? '▼' : '—';
+    const hd = document.createElement('div');
+    hd.className = 'grow';
+    hd.innerHTML = g.name + '<small>' + rs.length + ' 个 · 均 ' + gs + Math.abs(avg).toFixed(2) + '%</small>';
+    box.appendChild(hd);
+
+    for (const r of rs) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.dataset.id = r.id;
+      const cls = r.chgPct > 0.005 ? 'up' : r.chgPct < -0.005 ? 'dn' : 'fl';
+      const sig = r.chgPct > 0.005 ? '▲' : r.chgPct < -0.005 ? '▼' : '—';
+      row.innerHTML = '<div class="nm">' + r.name + '<i>' + r.id + '</i>'
+        + (r.mode === 'delay' ? '<span class="tag">延迟</span>' : '')
+        + (r.closed ? '<span class="tag off">' + (r.sessionReason === 'lunch' ? '午休' : '收盘') + '</span>' : '')
+        + '</div>'
+        + '<div class="pv">' + r.price.toFixed(r.dec) + '</div>'
+        + '<div class="pc ' + cls + '">' + sig + Math.abs(r.chgPct).toFixed(2) + '%</div>';
+      row.title = r.name + ' · ' + r.ex
+        + (r.contract && r.contract !== '主力连续' ? ' · ' + r.contract : '')
+        + '\n最新 ' + r.price.toFixed(r.dec) + ' ' + r.unit
+        + (r.ts ? '   @ ' + (r.quoteDate ? r.quoteDate + ' ' : '') + String(r.ts).replace(/^(\d{2})(\d{2})(\d{2})$/, '$1:$2:$3') : '')
+        + '\n基准 ' + r.base + ' ' + r.prev.toFixed(r.dec)
+        + '\n持仓 ' + fmt(r.oi) + ' 手 · 成交 ' + fmt(r.volume)
+        + '\n来源 ' + r.srcLabel;
+      row.addEventListener('mouseenter', () => highlight(r.id));
+      row.addEventListener('mouseleave', () => highlight(null));
+      box.appendChild(row);
+    }
+  }
+}
+
+function highlight(id){
+  const ns = document.querySelectorAll('.node');
+  for (const n of ns) n.classList.toggle('dim', !!id && n.dataset.id !== id);
+  const rs = document.querySelectorAll('.row');
+  for (const r of rs) r.classList.toggle('hi', r.dataset.id === id);
+}
+
+function renderStats(){
+  const pool = scopedRows();
+  const up = pool.filter(r => r.chgPct > 0.005).length;
+  const down = pool.filter(r => r.chgPct < -0.005).length;
+  const flat = pool.length - up - down;
+  const a = pool.length ? pool.reduce((s, r) => s + r.chgPct, 0) / pool.length : 0;
+  const cls = a > 0.005 ? 'up' : a < -0.005 ? 'dn' : 'fl';
+  const delay = pool.filter(r => r.mode === 'delay').length;
+  const openCnt = pool.filter(r => !r.closed).length;
+  const closedCnt = pool.length - openCnt;
+  // 夜盘时段若国内品种因「日盘价未更新」被剔除，要明说，否则用户会以为品种丢了
+  const allRows = STATE.snap ? STATE.snap.rows : [];
+  const blocked = allRows.filter(r => !r.ok && r.note).length;
+  document.getElementById('stats').innerHTML =
+    '<span>涨 <b class="up">' + up + '</b></span>'
+    + '<span>跌 <b class="dn">' + down + '</b></span>'
+    + '<span>平 <b class="fl">' + flat + '</b></span>'
+    + '<span>均值 <b class="' + cls + '">' + (a > 0.005 ? '▲' : a < -0.005 ? '▼' : '—') + Math.abs(a).toFixed(2) + '%</b></span>'
+    + '<span>交易中 <b>' + openCnt + '</b> / 收盘 <b>' + closedCnt + '</b></span>'
+    + (blocked ? '<span>待更新 <b>' + blocked + '</b></span>' : '')
+    + (delay ? '<span>延迟源 <b>' + delay + '</b></span>' : '');
+  document.getElementById('list-title').textContent =
+    STATE.scope === 'abroad' ? '外盘明细（按涨幅排序）' : '品种明细（按涨幅排序）';
+}
+
+// ---------- 轮询 ----------
+async function tick(force){
+  try {
+    const r = await fetch('/api/quotes' + (force ? '?force=1' : ''), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    STATE.snap = j;
+    updateTabCounts();
+    renderStats();
+    render();
+    renderList();
+    const tm = j.serverTime.slice(-8);
+    document.getElementById('asof').textContent = tm;
+    document.getElementById('clock').textContent = '更新 ' + tm;
+    document.getElementById('dot').className = 'dot pulse';
+    const nd = document.getElementById('note-delay');
+    if (j.errors && j.errors.length) {
+      nd.className = 'warn';
+      nd.textContent = '数据源异常：' + j.errors.join(' / ');
+    } else if (j.stats.delay) {
+      nd.className = 'warn';
+      nd.textContent = j.stats.delay + ' 个品种为约 10 分钟延迟（TradingView 源）';
+    } else {
+      nd.textContent = '';
+    }
+  } catch (e) {
+    document.getElementById('clock').textContent = '取数失败，重试中…';
+    document.getElementById('dot').className = 'dot err';
+  }
+}
+
+const btns = document.querySelectorAll('#seg button');
+for (const b of btns) {
+  b.addEventListener('click', () => {
+    for (const x of btns) x.classList.remove('on');
+    b.classList.add('on');
+    STATE.weight = b.dataset.w;
+    render();
+  });
+}
+
+// ---------- tab：内外盘 / 仅外盘 ----------
+const tabBtns = document.querySelectorAll('#tabs button');
+function setScope(scope) {
+  STATE.scope = scope;
+  for (const x of tabBtns) x.classList.toggle('on', x.dataset.scope === scope);
+  renderStats();
+  render();
+  renderList();
+}
+for (const b of tabBtns) {
+  b.addEventListener('click', () => setScope(b.dataset.scope));
+}
+
+// tab 上的品种计数
+function updateTabCounts() {
+  const rows = (STATE.snap ? STATE.snap.rows : []).filter(r => r.ok);
+  document.getElementById('c-all').textContent = rows.length + ' 个';
+  document.getElementById('c-abroad').textContent = rows.filter(r => r.src === 'tv').length + ' 个';
+}
+
+let rt = null;
+window.addEventListener('resize', () => {
+  clearTimeout(rt);
+  rt = setTimeout(render, 140);
+});
+
+tick(true);
+setInterval(() => tick(false), 15000);
+</script>
+</body>
+</html>
